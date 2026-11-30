@@ -388,6 +388,28 @@ body.fic-open{overflow:hidden}
 :root[data-tone="mid"] .td-bar>div{background:#E3000F;box-shadow:none}
 :root[data-tone="mid"] .wf-track>div.alt{background:#E3000F}
 :root[data-tone="mid"] .wa-link{background:#E3000F!important;color:#FFFFFF!important}
+
+/* Conversa travada */
+.tv-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.tv-opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--border);border-radius:12px;cursor:pointer;font-weight:400!important;margin:0!important}
+.tv-opt input{width:16px!important;height:16px;margin:2px 0 0!important;flex:none;accent-color:var(--gold)}
+.tv-opt span{display:flex;flex-direction:column;gap:2px;font-size:13.5px}.tv-opt small{font-size:12px;color:var(--muted)}
+.tv-opt:has(input:checked){border-color:var(--gold);background:rgba(212,164,76,.10)}
+:root[data-tone="mid"] .tv-opt:has(input:checked){border-color:#E3000F;background:#FFF1F2}
+.tv-opt.dis{opacity:.55;cursor:not-allowed}
+.tv-edit{min-height:170px;max-height:300px;overflow:auto;white-space:pre-wrap;line-height:1.5;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--input);color:var(--ink);font-size:14.5px;outline:none}
+.tv-edit:focus{border-color:var(--gold)}
+.tv-mark{background:#FFE08A;color:#4A3000;border-radius:5px;padding:0 3px;font-weight:700}
+.tv-pend{font-size:13px;font-weight:600;line-height:1.7}.tv-pend.warn{color:#B45309}.tv-pend.ok{color:#2F855A}
+:root[data-theme="dark"] .tv-pend.warn{color:#F3C17A}:root[data-theme="dark"] .tv-pend.ok{color:#7FD8A8}
+.tv-note{background:rgba(232,162,58,.14);border:1px solid rgba(232,162,58,.5);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+.tv-note:before{content:"Lembrete para você: ";font-weight:700}
+.tv-card{background:rgba(229,103,92,.08);border:1px solid rgba(229,103,92,.4);border-radius:16px;padding:14px}
+.ck-list{display:flex;flex-direction:column;gap:5px}
+.ck{display:flex!important;align-items:center;gap:10px;text-align:left;padding:8px 11px!important;border-radius:11px!important;border:1px solid var(--border)!important;background:var(--input)!important;color:var(--ink)!important;font-weight:500!important;font-size:13.5px!important}
+.ck-box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
+.ck.on .ck-box{background:#3FB27F;border-color:#3FB27F;color:#fff}
+.ck.on{border-color:rgba(63,178,127,.5)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -1482,20 +1504,20 @@ var UNLOCK_TPL='Oi, {nome}! Tudo bem? Passando pra saber como está a separaçã
 PERFIL_TEMPLATES.pf_destravar=UNLOCK_TPL;TEMPLATES.pf_destravar=UNLOCK_TPL;if(!('pf_destravar' in templates))templates.pf_destravar=UNLOCK_TPL;PERFIL_LABELS.pf_destravar='📄 Destravar documentação (conversa travada)';
 function closeDialog(l,skipAsk){
   /* passo 1: travou na documentação? (pula se o cliente já passou pela tentativa de destravar) */
-  if(!skipAsk&&!l.docStuck){
+  if(!skipAsk&&!l.docStuck&&!stuckActive(l)){
     const q=crmModal(`<h2>Encerrar atendimento</h2><p><b>${esc(l.name)}</b> · ${esc(formatPhone(l.phone))}</p>
-    <p style="font-size:17px;margin-top:6px"><b>A conversa travou na documentação?</b></p>
-    <p class="muted">Se o cliente prometeu mandar os documentos e sumiu, vale uma tentativa de destravar antes de encerrar.</p>
-    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" data-cancel>Cancelar</button><button type="button" class="secondary" data-no>Não, encerrar</button><button type="button" class="green" data-yes>Sim, travou na documentação</button></div>`);
+    <p style="font-size:17px;margin-top:6px"><b>A conversa travou?</b></p>
+    <p class="muted">Se o cliente parou de responder no meio da conversa (perfil, documentos, valores…), vale uma tentativa de destravar antes de encerrar.</p>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" data-cancel>Cancelar</button><button type="button" class="secondary" data-no>Não, encerrar</button><button type="button" class="green" data-yes>Sim, a conversa travou</button></div>`);
     q.querySelector('[data-cancel]').onclick=()=>q.remove();
     q.querySelector('[data-no]').onclick=()=>{q.remove();closeDialog(l,true)};
-    q.querySelector('[data-yes]').onclick=()=>{q.remove();unlockDialog(l)};
+    q.querySelector('[data-yes]').onclick=()=>{q.remove();stuckDialog(l)};
     return}
   /* passo 2: encerramento */
-  const ph=digitsPhone(l.phone);const tried=!!l.docStuck;
-  const reasons=tried?['Travou na documentação (sem retorno)',...CLOSE_REASONS]:CLOSE_REASONS;
+  const ph=digitsPhone(l.phone);const tried=!!l.docStuck||stuckActive(l);
+  const reasons=tried?['Conversa travada (sem retorno)',...CLOSE_REASONS]:CLOSE_REASONS;
   const o=crmModal(`<h2>Encerrar atendimento</h2><p><b>${esc(l.name)}</b> · ${esc(formatPhone(l.phone))}</p>
-  ${tried?`<div class="notice" style="margin:0">Mensagem de destravar enviada em ${fmtDate(l.docStuck.sent)} e o cliente não respondeu.</div>`:''}
+  ${tried?`<div class="notice" style="margin:0">Tentativa de destravar enviada em ${fmtDate((l.docStuck&&l.docStuck.sent)||(stuckLastTry(l)||{}).date||today())} e o cliente não respondeu.</div>`:''}
   <div class="field"><label>Motivo</label><select data-reason>${reasons.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>
   <div class="field"><label>Observação (opcional)</label><textarea data-cnote placeholder="Ex.: comprou no Vila Barolo em outubro."></textarea></div>
   <div class="field" data-msgbox><label>Mensagem de encerramento</label><textarea data-cmsg style="min-height:150px"></textarea><small class="muted">Você pode ajustar antes de enviar.</small></div>
@@ -1509,7 +1531,7 @@ function closeDialog(l,skipAsk){
   const doClose=async(sentMsg)=>{
     const reason=sel.value,note=o.querySelector('[data-cnote]').value.trim();const snap=JSON.stringify(l);
     l.status=reason==='Não quer mais contato'?'naoquer':'encerrado';l.closeReason=reason;l.closedDate=today();l.replied=false;l.futureBase=null;l.futureDue=null;
-    if(l.docStuck)l.docStuck.closed=today();
+    if(l.docStuck)l.docStuck.closed=today();if(l.stuck&&!l.stuck.closedAt)l.stuck.closedAt=today();
     l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Encerrado: '+reason+(note?' — '+note:'')+(sentMsg?' (mensagem de encerramento enviada)':'')});
     crmBusy(o,true,'Encerrando…');
     try{await persist();o.remove();inlineEditId=null;render()}catch(e){const b=JSON.parse(snap);Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,b);crmBusy(o,false);alert('Não foi possível salvar: '+e.message)}};
@@ -1575,7 +1597,7 @@ function renderClosed(){const rows=$('closedRows');if(!rows)return;
   const list=all.filter(l=>(!q||leadMatches(l,q))&&(!sel.value||closedReason(l)===sel.value)).sort((a,b)=>String(closedDate(b)).localeCompare(String(closedDate(a))));
   $('closedCount').textContent=list.length+' cliente'+(list.length===1?'':'s');
   rows.innerHTML=list.length?list.map(l=>`<tr><td><b>${esc(l.name)}</b>${l.project?'<br><span class="muted">'+esc(l.project)+'</span>':''}</td><td>${esc(formatPhone(l.phone))}</td><td><span class="tag st-${esc(l.status)}">${esc(closedReason(l))}</span></td><td>${closedDate(l)?fmtDate(closedDate(l)):'—'}</td>
-    <td><div class="actions"><button type="button" class="secondary" data-reopen="${esc(l.id)}">Reabrir</button><button type="button" class="secondary" data-history="${esc(l.id)}">Histórico</button><button type="button" class="btn-delete" data-closed-del="${esc(l.id)}">Excluir</button></div></td></tr>`).join('')
+    <td><div class="actions">${reactInfo(l).ok?`<button type="button" class="secondary" data-react="${esc(l.id)}">Reativar</button>`:''}<button type="button" class="secondary" data-reopen="${esc(l.id)}">Reabrir</button><button type="button" class="secondary" data-history="${esc(l.id)}">Histórico</button><button type="button" class="btn-delete" data-closed-del="${esc(l.id)}">Excluir</button></div></td></tr>`).join('')
     :'<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Nenhum cliente encerrado'+(q||sel.value?' com esse filtro':'')+'.</td></tr>'}
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-close-lead]');if(c){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===c.dataset.closeLead);if(l)closeDialog(l);return}
@@ -1760,7 +1782,7 @@ function tdBackupInfo(){let at=0;try{at=Number(localStorage.getItem(BACKUP_KEY))
 function renderToday(){
   const sec=$('today');if(!sec)return;
   if(!dataReady){sec.innerHTML='';return}
-  const {A,B,C,D,E}=tdTasks();const dayL=A.concat(B),nightL=C.concat(D).concat(E);
+  const {A,B,C,D,E,F=[],G=[]}=tdTasks();const dayL=A.concat(G).concat(B),nightL=C.concat(F).concat(D).concat(E);
   const all=dayL.concat(nightL).filter(t=>!t.upcoming);const done=all.filter(t=>t.done).length,total=all.length,left=total-done,pct=total?Math.round(done/total*100):0;
   const k=tdKpis(),bk=tdBackupInfo();const night=new Date().getHours()>=18;
   const ringC=2*Math.PI*30,ring=(ringC*Math.min(1,k.signed/k.goal)).toFixed(1)+' '+ringC.toFixed(1);
@@ -1772,7 +1794,7 @@ function renderToday(){
    <div class="td-heroRow">
     <section class="td-card td-hero"><span class="td-ring1" aria-hidden="true"></span><span class="td-ring2" aria-hidden="true"></span>
      <div class="td-heroTop"><div><div class="td-date" id="tdDate">${tdDateLine()}</div><h2 class="td-hello"><span id="tdHello">${tdGreeting()}</span>, Beto.</h2>
-     <p class="td-sub">Você tem <b>${left} ${left===1?'tarefa pendente':'tarefas pendentes'}</b> hoje${nv?` e <b>visita ${tdWhen(nv.visitDate)}${nv.visitTime?' às '+esc(nv.visitTime):''}</b>`:''}. O follow-up libera às 18h.</p></div>
+     <p class="td-sub">Você tem <b>${left} ${left===1?'tarefa pendente':'tarefas pendentes'}</b> hoje${nv?` e <b>visita ${tdWhen(nv.visitDate)}${nv.visitTime?' às '+esc(nv.visitTime):''}</b>`:''}. ${night?'O follow-up já está liberado.':'O follow-up libera às 18h.'}</p></div>
      <div class="td-clock" id="tdClock">${tdClock()}</div></div>
      <div class="td-prog"><div class="td-progTxt"><span>Progresso do dia</span><span><b>${done}</b> de ${total} concluídas</span></div><div class="td-bar"><div style="width:${pct}%"></div></div></div>
     </section>
@@ -1788,11 +1810,11 @@ function renderToday(){
    <div class="td-periods">
     <section class="td-card td-period"><div class="td-ph"><div class="td-phL"><span class="td-pico"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${TD_ICONS.sun}"/></svg></span><div><h3>Durante o dia · atender</h3><small>1ª mensagem no mesmo dia do cadastro e quem respondeu</small></div></div><span class="td-count">${dayL.filter(t=>t.done).length} de ${dayL.length}</span></div>
      ${tdGroup('LEADS NOVOS · 1ª MENSAGEM',A,'A','Nenhum lead novo esperando a 1ª mensagem.')}
-     ${tdGroup('RESPONDERAM · CONTINUAR A CONVERSA',B,'B','Ninguém respondeu hoje ou ontem ainda.')}
+     ${G.length?tdGroup('DOCUMENTO RECEBIDO · RESPONDER HOJE',G,'G',''):''}${tdGroup('RESPONDERAM · CONTINUAR A CONVERSA',B,'B','Ninguém respondeu hoje ou ontem ainda.')}
     </section>
     <section class="td-card td-period"><div class="td-ph"><div class="td-phL"><span class="td-pico"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="${TD_ICONS.moon}"/></svg></span><div><h3>Noite · follow-up</h3><small>A partir das 18h, quando o cliente já saiu do trabalho</small></div></div><span class="td-count ${night?'now':''}" title="${C.filter(t=>t.upcoming).length} chamadas programadas para os próximos dias">${night?'Liberado agora':'Libera às 18h'}</span></div>
      ${tdGroup('2ª E 3ª CHAMADAS · A CADA 5 DIAS',C,'C','Nenhuma chamada para hoje.')}
-     ${tdGroup('TRAVADOS NA DOCUMENTAÇÃO',D,'D','Nenhum prazo de destravar vencido.')}
+     ${F.length?tdGroup('CONVERSAS TRAVADAS · NOVA TENTATIVA A CADA 3 DIAS',F,'F',''):''}${D.length?tdGroup('TRAVADOS NA DOCUMENTAÇÃO',D,'D',''):''}
      ${tdGroup('PARADOS HÁ 3 DIAS OU MAIS',E,'E','Nenhuma conversa parada. Muito bem!')}
     </section>
    </div>
@@ -1825,7 +1847,7 @@ tdLoadWeather(false);
 /* abrir na tela Hoje */
 var tdOpened=false;
 const _showTabTodayBase=showTab;showTab=function(...a){const r=_showTabTodayBase(...a);if(a[0]==='today')renderToday();return r};
-(function waitOpen(n){if(tdOpened)return;if(dataReady&&typeof currentTab!=='undefined'){tdOpened=true;if(currentTab==='dashboard')showTab('today');return}if(n<200)setTimeout(()=>waitOpen(n+1),100)})(0);
+setTimeout(()=>{try{(function waitOpen(n){if(tdOpened)return;if(dataReady&&typeof currentTab!=='undefined'){tdOpened=true;if(currentTab==='dashboard')showTab('today');return}if(n<200)setTimeout(()=>waitOpen(n+1),100)})(0);}catch(e){console.error(e)}},0);
 /* rodapé com versão */
 (function(){const f=document.querySelector('.footer');if(f&&!f.dataset.ver){f.dataset.ver=1;f.insertAdjacentHTML('beforeend',' • Versão '+CRM_VERSION)}})();
 
@@ -1923,7 +1945,7 @@ function renderFicha(){
     ${n&&!l.replied&&!closed?`<button type="button" class="secondary" data-replied="${esc(l.id)}">Respondeu</button>`:''}
     <button type="button" class="secondary fic-spin" data-spin="${esc(l.id)}">SPIN ${sd}/4</button>
     <button type="button" class="secondary" data-fic-edit="${esc(l.id)}">Editar</button>
-    ${closed?`<button type="button" class="secondary" data-reopen="${esc(l.id)}">Reabrir</button>`:`<button type="button" class="btn-delete fic-end" data-close-lead="${esc(l.id)}">Encerrar</button>`}
+    ${!closed&&!stuckActive(l)?`<button type="button" class="secondary" data-stuck-open="${esc(l.id)}">Conversa travada</button>`:''}${closed&&reactInfo(l).ok?`<button type="button" class="secondary" data-react="${esc(l.id)}">Reativar</button>`:''}${closed?`<button type="button" class="secondary" data-reopen="${esc(l.id)}">Reabrir</button>`:`<button type="button" class="btn-delete fic-end" data-close-lead="${esc(l.id)}">Encerrar</button>`}
    </div></div>
   <div class="fic-body">
    <section class="fic-pain"><div class="fic-row"><span class="fic-lbl">DOR DO CLIENTE</span><button type="button" class="link-btn" data-pain="${esc(l.id)}">${l.pain?'Editar':'Anotar'}</button></div>
@@ -1932,7 +1954,7 @@ function renderFicha(){
    ${pipe?`<section><div class="fic-lbl">ETAPAS ATÉ A VENDA</div>${pipe}</section>`:''}
    <section><div class="fic-row"><span class="fic-lbl">CONVERSA SPIN</span><span class="muted">${sd} de 4</span></div>
     <div class="fic-spinbar">${(typeof SPIN_STAGES!=='undefined'?SPIN_STAGES:[]).map(([k,t])=>{const ok=l.spin&&l.spin[k]&&l.spin[k].done;return `<div class="${ok?'sp-ok':''}"><i></i><span>${t}</span></div>`}).join('')}</div></section>
-   <section><div class="fic-lbl">NOVA ANOTAÇÃO</div><textarea data-fic-note-text placeholder="O que vocês conversaram hoje?"></textarea><div class="fic-row" style="justify-content:flex-end"><button type="button" class="green" data-fic-note="${esc(l.id)}">Salvar anotação</button></div></section>
+   ${fichaChecklists(l)}<section><div class="fic-lbl">NOVA ANOTAÇÃO</div><textarea data-fic-note-text placeholder="O que vocês conversaram hoje?"></textarea><div class="fic-row" style="justify-content:flex-end"><button type="button" class="green" data-fic-note="${esc(l.id)}">Salvar anotação</button></div></section>
    <section><div class="fic-lbl">LINHA DO TEMPO</div><div class="fic-tl">${tl.length?tl.map(e=>`<div class="fic-ev"><span class="fic-dot" style="background:${e.dot}"></span><div><b>${esc(e.what)}</b><small>${esc(e.when)}</small></div></div>`).join(''):'<p class="muted">Nada registrado ainda.</p>'}</div></section>
    <div class="fic-foot"><button type="button" class="link-btn fic-del" data-fic-del="${esc(l.id)}">Excluir cliente</button></div>
   </div>`;
@@ -1988,5 +2010,187 @@ injectListAvatars();
 (function(){const nav=document.querySelector('nav.nav');if(!nav)return;
   const fix=()=>{const a=nav.querySelector('button.active');if(a&&window.innerWidth<=760)a.scrollIntoView({inline:'center',block:'nearest'})};
   nav.addEventListener('click',()=>{setTimeout(fix,30);if(window.innerWidth<=760)window.scrollTo({top:0,behavior:'smooth'})})})();
+
+/* ===================== CONVERSA TRAVADA ===================== */
+var TV_STAGES=[
+ ['perfil','Perfil','Sumiu nas perguntas de perfil'],
+ ['doc_parte','Documentação – mandou parte e parou',''],
+ ['doc_nada','Documentação – não mandou nada',''],
+ ['doc_outro','Documentação – já fez análise em outro lugar',''],
+ ['doc_desconf','Documentação – desconfiança com os dados',''],
+ ['sem_entrada','Sem entrada / crédito baixo',''],
+ ['pediu_valor','Pediu valor e sumiu',''],
+ ['ultima','Última tentativa',''],
+ ['reativacao','Reativação após encerramento','Só 21 dias depois do encerramento, uma vez por cliente']];
+var TV_TPL={
+ tv_pedido_doc:`[Nome], com o que você me contou, já dá pra fazer sua simulação oficial.
+Com ela você fica sabendo:
+✅ Quanto o banco libera pra você
+✅ Quanto de subsídio você recebe
+✅ Qual vai ser a parcela mensal
+Não é compromisso de compra, é só pra você saber exatamente onde está pisando. Em [24/48h] te dou a resposta.
+Pra começar, me manda só 2 coisas:
+1️⃣ RG ou CNH (frente e verso)
+2️⃣ Último holerite
+O resto a gente vê depois 😉`,
+ tv_perfil:`[Nome], tudo bem? Sei que mandei muita pergunta de uma vez da última vez 😅
+Vamos simplificar: só me diz uma coisa — hoje você trabalha registrado (CLT) ou por conta própria?
+Com isso já consigo te dizer se o [Empreendimento] cabe no seu bolso.`,
+ tv_doc_parte:`[Nome], recebi seu [documento], obrigado! 🙏
+Com isso já consigo adiantar sua análise. Falta só [documentos faltantes] pra eu fechar o resultado.
+Se ficar mais fácil, pode tirar foto pelo celular mesmo, não precisa escanear.`,
+ tv_doc_nada:`[Nome], percebi que você não me mandou os documentos, e tudo bem!
+Às vezes dá receio de mandar documento pelo WhatsApp, ou de fazer a análise e não ser aprovado. Se for alguma dessas, me fala que eu te explico como funciona.
+Prefere que eu faça uma simulação só com sua renda, sem documento nenhum, pra você ter uma ideia primeiro?`,
+ tv_doc_outro:`[Nome], você comentou que já fez algumas análises. Não precisa fazer outra do zero.
+Me manda um print da simulação que você recebeu? Com ela eu já vejo onde está a dificuldade e te mostro quais opções a gente tem pra resolver, como parcelamento de entrada ou composição de renda.`,
+ tv_doc_desconf:`[Nome], entendo totalmente o cuidado com seus documentos.
+Sou corretor credenciado da MRV, CRECI 294.640. Seus documentos vão só para a análise de crédito, conforme a política de privacidade da MRV.
+Se preferir, podemos fazer por [videochamada / presencialmente no stand], aí você me mostra e a gente já resolve junto.`,
+ tv_sem_entrada:`[Nome], fiquei pensando no seu caso.
+Com o banco liberando [valor aprovado] e sem entrada, o [Empreendimento pronto] fica pesado agora, porque não sobra tempo para parcelar a diferença.
+Já o [Empreendimento em obra] ainda está em construção, e isso permite parcelar a entrada até a entrega das chaves.
+Posso montar uma simulação com a parcela mensal real pra você ver se cabe no seu bolso?`,
+ tv_pediu_valor:`[Nome], você comentou que achou bom o valor do [Empreendimento] e que queria algo pra [curto prazo / região].
+Separei uma opção que encaixa nisso: [informação concreta].
+Quer que eu te mande só a simulação, sem compromisso?`,
+ tv_ultima:`[Nome], não quero ficar te incomodando, então essa é minha última mensagem por aqui.
+Só me responde com um número, que eu já sei como te ajudar:
+1 – Ainda quero, mas agora não é o momento
+2 – Quero ver uma simulação
+3 – Já resolvi / não tenho mais interesse`,
+ tv_reativacao:`[Nome], aqui é o Beto, corretor da MRV — a gente conversou sobre o [Empreendimento] em [mês].
+Passando só pra avisar: [novidade concreta]. Se fizer sentido, é só me chamar. Se não, fica tranquilo(a) que não volto a mandar mensagem 🙂`};
+var TV_NOTES={
+ sem_entrada:'Confira na tabela atual se o parcelamento da entrada está valendo. Se o cliente tiver cupom de indicação, inclua o desconto. Se ele falar em saque-aniversário do FGTS, pergunte se fez a antecipação.',
+ pediu_valor:'Só use "condição nova" se ela existir de verdade.',
+ perfil:'Depois, pergunte uma coisa por vez, nesta ordem: 1. CLT ou autônomo; 2. Renda bruta mensal; 3. Compra sozinho ou com mais alguém; 4. Valor guardado ou FGTS; 5. Filhos menores de 18. Vá marcando na checklist de perfil da ficha.'};
+Object.assign(TEMPLATES,TV_TPL);for(const k in TV_TPL)if(!(k in templates))templates[k]=TV_TPL[k];
+PERFIL_LABELS.tv_pedido_doc='📄 Pedido de documentação (antes de travar)';
+TV_STAGES.forEach(([k,t])=>PERFIL_LABELS['tv_'+k]='🔒 Conversa travada — '+t);
+var PROFILE_Q=[['clt','CLT ou autônomo'],['renda','Renda bruta mensal'],['sozinho','Compra sozinho ou com mais alguém'],['fgts','Valor guardado ou FGTS'],['filhos','Filhos menores de 18']];
+var DOC_DEFAULT=['RG ou CNH','CPF','Comprovante de renda','Comprovante de residência','Certidão de estado civil','Extrato do FGTS'];
+function docList(){const d=settings.docList;return Array.isArray(d)&&d.length?d:DOC_DEFAULT}
+function joinPt(a){return a.length<=1?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]}
+function docsGot(l){return docList().filter(d=>l.docs&&l.docs[d])}
+function docsMissing(l){return docList().filter(d=>!(l.docs&&l.docs[d]))}
+const tvLabel=k=>(TV_STAGES.find(s=>s[0]===k)||[k,k])[1];
+function stuckActive(l){return !!(l.stuck&&!l.stuck.resolved&&!l.stuck.closedAt&&!isClosed(l))}
+function stuckLastTry(l){const t=(l.stuck&&l.stuck.tries)||[];return t.length?t[t.length-1]:null}
+function stuckDue(l){const t=stuckLastTry(l);return t?dateAdd(t.date,3):(l.stuck?dateAdd(l.stuck.since,3):today())}
+function stuckSuggested(l){const s=l.stuck;if(!s)return null;const n=(s.tries||[]).filter(t=>t.stage!=='reativacao').length;const last=stuckLastTry(l);if(last&&last.stage==='ultima')return 'encerrar';if(n>=2)return 'ultima';return s.stage}
+function reactInfo(l){if(l.reactivatedAt)return {ok:false,txt:'Já usada em '+fmtDate(l.reactivatedAt)};if(!isClosed(l))return {ok:false,txt:'Só para clientes encerrados'};
+  const base=l.closedDate||(l.stuck&&l.stuck.closedAt);if(!base)return {ok:true,txt:''};const free=dateAdd(base,21);return free<=today()?{ok:true,txt:''}:{ok:false,txt:'Liberada em '+fmtDate(free)}}
+function tvMonth(l){const d=l.closedDate||lastActivity(l)||l.createdDate;if(!d)return '';return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{month:'long'})}
+function tvFill(l,key){let t=(templates[key]||TV_TPL[key]||'');const got=docsGot(l),miss=docsMissing(l);
+  t=t.replaceAll('[Nome]',firstName(l.name));if(l.project)t=t.replaceAll('[Empreendimento]',l.project);
+  if(got.length)t=t.replaceAll('[documento]',joinPt(got));if(got.length&&miss.length)t=t.replaceAll('[documentos faltantes]',joinPt(miss));
+  const m=tvMonth(l);if(m)t=t.replaceAll('[mês]',m);return t}
+function tvMarks(text){return esc(text).replace(/\[[^\]\n]+\]/g,m=>`<mark class="tv-mark">${m}</mark>`)}
+function tvPending(text){return [...new Set((text.match(/\[[^\]\n]+\]/g)||[]))]}
+/* janela de mensagem (usada pelo pedido de documentação e pela conversa travada) */
+function tvMessageBox(o,l,getKey,onSent){
+  const ed=o.querySelector('[data-tv-edit]'),pend=o.querySelector('[data-tv-pend]'),wa=o.querySelector('[data-tv-wa]'),note=o.querySelector('[data-tv-note]');const ph=digitsPhone(l.phone);
+  const sync=()=>{const t=ed.innerText.replace(/\n{3,}/g,'\n\n').trim();const p=tvPending(t);pend.innerHTML=p.length?'⚠ Preencha antes de enviar: '+p.map(x=>`<mark class="tv-mark">${esc(x)}</mark>`).join(' '):'✔ Mensagem pronta para enviar';pend.className='tv-pend '+(p.length?'warn':'ok');if(wa)wa.href='https://wa.me/'+ph+'?text='+encodeURIComponent(t);return {t,p}};
+  const load=()=>{const k=getKey();ed.innerHTML=tvMarks(tvFill(l,k));const st=k.replace(/^tv_/,'');if(note){note.textContent=TV_NOTES[st]||'';note.style.display=TV_NOTES[st]?'':'none'}sync()};
+  ed.addEventListener('input',sync);load();
+  o.querySelector('[data-tv-copy]').onclick=async e=>{const {t}=sync();try{await navigator.clipboard.writeText(t);e.target.textContent='Copiado ✔';setTimeout(()=>e.target.textContent='Copiar',1500)}catch{prompt('Copie a mensagem:',t)}};
+  if(wa)wa.addEventListener('click',e=>{const {p}=sync();if(p.length&&!confirm('Ainda há campos para preencher: '+p.join(', ')+'.\n\nEnviar assim mesmo?')){e.preventDefault();e.stopImmediatePropagation();return}setTimeout(()=>onSent(),0)},true);
+  o.querySelector('[data-tv-sent]').onclick=()=>onSent();
+  return {load}}
+const TV_BOX=`<div class="tv-note" data-tv-note></div><div class="field" style="margin:0"><label>Mensagem (pode editar; os campos em destaque são para você completar)</label><div class="tv-edit" contenteditable="true" data-tv-edit spellcheck="true"></div></div><div data-tv-pend class="tv-pend"></div>`;
+const TV_BTNS=ph=>`<button type="button" class="secondary" data-tv-copy>Copiar</button>${ph?`<a class="wa-link" data-tv-wa href="#" target="_blank" rel="noopener noreferrer">Abrir no WhatsApp</a>`:''}<button type="button" class="secondary" data-tv-sent>Já enviei</button>`;
+function docRequestDialog(l){
+  const ph=digitsPhone(l.phone);
+  const o=crmModal(`<h2>📄 Pedir documentação</h2><p><b>${esc(l.name)}</b> · ${esc(formatPhone(l.phone))}</p>${TV_BOX}<div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" data-cancel>Fechar</button>${TV_BTNS(ph)}</div>`);
+  o.querySelector('.crm-lock-box').style.maxWidth='640px';o.querySelector('[data-cancel]').onclick=()=>o.remove();
+  tvMessageBox(o,l,()=>'tv_pedido_doc',async()=>{l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Pedido de documentação enviado.'});l.docAskedAt=today();try{await persist()}catch(e){alert('Não foi possível salvar: '+e.message)}o.remove();render()})}
+function stuckDialog(l,preset){
+  const ph=digitsPhone(l.phone);const s=l.stuck&&!l.stuck.resolved&&!l.stuck.closedAt?l.stuck:null;const sug=s?stuckSuggested(l):null;const ri=reactInfo(l);
+  let cur=preset||(sug&&sug!=='encerrar'?sug:null)||(isClosed(l)?'reativacao':'perfil');if(cur==='reativacao'&&!ri.ok)cur='perfil';
+  const opts=TV_STAGES.map(([k,t,h])=>{const dis=k==='reativacao'&&!ri.ok;return `<label class="tv-opt${dis?' dis':''}"><input type="radio" name="tvst" value="${k}" ${k===cur?'checked':''} ${dis?'disabled':''}><span><b>${esc(t)}</b>${k==='ultima'&&sug==='ultima'?' <span class="tag due-soon">sugerida</span>':''}${dis?`<small>${esc(ri.txt)}</small>`:h?`<small>${esc(h)}</small>`:''}</span></label>`}).join('');
+  const o=crmModal(`<h2>🔒 Conversa travada</h2><p><b>${esc(l.name)}</b> · ${esc(formatPhone(l.phone))}${s?` · travada desde ${fmtDate(s.since)} · ${(s.tries||[]).length} tentativa(s)`:''}</p>
+   ${sug==='encerrar'?'<div class="notice" style="margin:0">A última tentativa já foi enviada. Se o cliente não respondeu, o caminho é encerrar.</div>':''}
+   <div class="field" style="margin:0"><label>Em que etapa travou?</label><div class="tv-opts">${opts}</div></div>${TV_BOX}
+   <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" data-cancel>Fechar</button>${TV_BTNS(ph)}</div>`);
+  o.querySelector('.crm-lock-box').style.maxWidth='720px';o.querySelector('[data-cancel]').onclick=()=>o.remove();
+  const key=()=>'tv_'+(o.querySelector('input[name="tvst"]:checked')||{}).value;
+  const mb=tvMessageBox(o,l,key,async()=>{const st=key().slice(3);const snap=JSON.stringify(l);const T=today();
+    if(st==='reativacao'){l.reactivatedAt=T;l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Mensagem de reativação enviada (única permitida).'})}
+    else{if(!stuckActive(l))l.stuck={firstStage:st,stage:st,since:T,tries:[]};l.stuck.stage=st;l.stuck.tries.push({stage:st,date:T});l.replied=true;if(!l.repliedDate)l.repliedDate=T;
+      l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Conversa travada ('+tvLabel(st)+'): mensagem enviada. Próxima tentativa em '+fmtDate(dateAdd(T,3))+'.'})}
+    try{await persist();o.remove();render()}catch(e){const b=JSON.parse(snap);Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,b);alert('Não foi possível salvar: '+e.message)}});
+  o.querySelectorAll('input[name="tvst"]').forEach(r=>r.addEventListener('change',()=>mb.load()))}
+async function stuckResolve(l){if(!l.stuck)return;const snap=JSON.stringify(l);l.stuck.resolved=today();l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Cliente voltou a responder (conversa destravada na etapa '+tvLabel(l.stuck.stage)+').'});
+  try{await persist();render();if(typeof pipeToast==='function')pipeToast('🔓 Conversa destravada! Bora continuar.')}catch(e){const b=JSON.parse(snap);Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,b);alert('Não foi possível salvar: '+e.message)}}
+/* encerramento automático depois da última tentativa sem resposta (3 dias) */
+var tvAutoBusy=false;
+async function stuckAutoClose(){if(tvAutoBusy||!dataReady)return;const T=today();const hit=leads.filter(l=>stuckActive(l)&&(()=>{const t=stuckLastTry(l);return t&&t.stage==='ultima'&&dateAdd(t.date,3)<=T})());if(!hit.length)return;tvAutoBusy=true;
+  for(const l of hit){l.status='encerrado';l.closeReason='Sem resposta depois da última tentativa';l.closedDate=T;l.stuck.closedAt=T;l.replied=false;l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Encerrado automaticamente: sem resposta 3 dias depois da última tentativa. Reativação liberada em '+fmtDate(dateAdd(T,21))+'.'})}
+  try{await persist()}catch(e){}tvAutoBusy=false;render()}
+/* ligação com o Encerrar */
+/* (o passo "a conversa travou?" agora abre a Conversa travada) */
+/* checklists na ficha */
+function fichaChecklists(l){
+  const list=docList(),got=docsGot(l).length;
+  const docs=`<section><div class="fic-row"><span class="fic-lbl">DOCUMENTOS</span><span class="muted">${got} de ${list.length} recebidos</span></div>
+   <div class="ck-list">${list.map(d=>{const ok=l.docs&&l.docs[d];return `<button type="button" class="ck${ok?' on':''}" data-doc-tg="${esc(l.id)}" data-doc="${esc(d)}" aria-pressed="${ok?'true':'false'}"><span class="ck-box">${ok?'✓':''}</span>${esc(d)}</button>`}).join('')}</div>
+   <div class="fic-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" data-doc-ask="${esc(l.id)}">Pedir documentação</button>${l.docAskedAt?`<span class="muted" style="font-size:12.5px">Pedido em ${fmtDate(l.docAskedAt)}</span>`:''}</div></section>`;
+  const pq=PROFILE_Q.filter(([k])=>l.profileQ&&l.profileQ[k]).length;
+  const prof=`<section><div class="fic-row"><span class="fic-lbl">PERFIL DO CLIENTE</span><span class="muted">${pq} de 5</span></div>
+   <div class="ck-list">${PROFILE_Q.map(([k,t],i)=>{const ok=l.profileQ&&l.profileQ[k];return `<button type="button" class="ck${ok?' on':''}" data-pq-tg="${esc(l.id)}" data-pq="${k}" aria-pressed="${ok?'true':'false'}"><span class="ck-box">${ok?'✓':i+1}</span>${esc(t)}</button>`}).join('')}</div></section>`;
+  let stuck='';
+  if(stuckActive(l)){const s=l.stuck,due=stuckDue(l),sug=stuckSuggested(l),dd=daysSince(due);
+    stuck=`<section class="tv-card"><div class="fic-row"><span class="fic-lbl">🔒 CONVERSA TRAVADA</span><span class="tag ${dd>=0?'due-over':dd===-1?'due-soon':''}">${dd>0?'Atrasada '+dd+'d':dd===0?'Tentar hoje':dd===-1?'Tentar amanhã':'Próxima em '+fmtDate(due).slice(0,5)}</span></div>
+     <div>Etapa: <b>${esc(tvLabel(s.stage))}</b> · desde ${fmtDate(s.since)} · ${(s.tries||[]).length} tentativa(s)${sug==='ultima'?' · <b>sugerido: Última tentativa</b>':sug==='encerrar'?' · <b>última tentativa enviada</b>':''}</div>
+     <div class="fic-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button type="button" class="green" data-stuck-open="${esc(l.id)}">Próxima mensagem</button><button type="button" class="secondary" data-stuck-resolve="${esc(l.id)}">Respondeu</button></div></section>`}
+  return stuck+docs+prof}
+document.addEventListener('click',async e=>{
+  const so=e.target.closest('[data-stuck-open]');if(so){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===so.dataset.stuckOpen);if(l)stuckDialog(l);return}
+  const sr=e.target.closest('[data-stuck-resolve]');if(sr){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===sr.dataset.stuckResolve);if(l)stuckResolve(l);return}
+  const da=e.target.closest('[data-doc-ask]');if(da){e.stopImmediatePropagation();const l=leads.find(x=>x.id===da.dataset.docAsk);if(l)docRequestDialog(l);return}
+  const ra=e.target.closest('[data-react]');if(ra){e.stopImmediatePropagation();const l=leads.find(x=>x.id===ra.dataset.react);if(l)stuckDialog(l,'reativacao');return}
+  const dt=e.target.closest('[data-doc-tg]');if(dt){e.stopImmediatePropagation();const l=leads.find(x=>x.id===dt.dataset.docTg);if(!l)return;const d=dt.dataset.doc;const snap=JSON.stringify(l);l.docs=l.docs||{};
+    if(l.docs[d]){delete l.docs[d]}else{l.docs[d]=today();l.docRecv={date:today(),ack:false,doc:d};l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Documento recebido: '+d+'.'});if(typeof pipeToast==='function')pipeToast('📄 '+d+' recebido! Responda hoje: "Recebi, estou analisando".')}
+    try{await persist();render()}catch(err){const b=JSON.parse(snap);Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,b);alert('Não foi possível salvar: '+err.message)}return}
+  const pq=e.target.closest('[data-pq-tg]');if(pq){e.stopImmediatePropagation();const l=leads.find(x=>x.id===pq.dataset.pqTg);if(!l)return;l.profileQ=l.profileQ||{};const k=pq.dataset.pq;if(l.profileQ[k])delete l.profileQ[k];else l.profileQ[k]=today();try{await persist()}catch(err){alert('Não foi possível salvar: '+err.message)}render();return}
+  const ak=e.target.closest('[data-doc-ack]');if(ak){const l=leads.find(x=>x.id===ak.dataset.docAck);if(l&&l.docRecv){l.docRecv.ack=today();l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Respondeu o recebimento do documento ("Recebi, estou analisando").'});try{await persist()}catch(err){}render()}return}
+},true);
+/* tela Hoje: travadas e documentos recebidos */
+const _tdTasksTv=tdTasks;
+tdTasks=function(){const r=_tdTasksTv();const T=today();r.F=[];r.G=[];
+  for(const l of leads.filter(x=>!x.isTest)){
+    if(stuckActive(l)){const due=stuckDue(l);r.F.push({l,done:(stuckLastTry(l)||{}).date===T,due,upcoming:due>T&&(stuckLastTry(l)||{}).date!==T})}
+    if(l.docRecv&&(!l.docRecv.ack||l.docRecv.ack===T)&&!isClosed(l))r.G.push({l,done:!!l.docRecv.ack})}
+  r.F.sort((a,b)=>(a.done-b.done)||String(a.due).localeCompare(String(b.due)));r.E=r.E.filter(t=>!stuckActive(t.l));r.B=r.B.filter(t=>!stuckActive(t.l));return r};
+const _tdRowTv=tdRow;
+tdRow=function(t,group){
+  if(group!=='F'&&group!=='G')return _tdRowTv(t,group);
+  const l=t.l,a=TD_AV[tdHash(l.id)%TD_AV.length],pf=TD_TAGS[perfilDe(l)]||TD_TAGS.padrao,ph=digitsPhone(l.phone);let ctx='',act='',dueCls='',dueTxt='';
+  if(group==='F'){const s=l.stuck,sug=stuckSuggested(l);ctx='Etapa: '+tvLabel(s.stage)+' · '+(s.tries||[]).length+' tentativa(s)'+(sug==='ultima'?' · sugerido: Última tentativa':'');
+    if(!t.done){const dd=daysSince(t.due);dueCls=dd>=0?'late':dd===-1?'soon':'';dueTxt=dd>0?'Atrasada '+dd+(dd===1?' dia':' dias'):dd===0?'Tentar hoje':dd===-1?'Tentar amanhã':'Tentar em '+fmtDate(t.due).slice(0,5)}
+    act=`<button type="button" class="td-act" data-stuck-open="${esc(l.id)}">Próxima mensagem</button><button type="button" class="td-act2" data-stuck-resolve="${esc(l.id)}">Respondeu</button>`}
+  if(group==='G'){ctx='Recebido: '+(l.docRecv.doc||'documento')+' · responda hoje';
+    act=ph?`<a class="td-act" data-nopace data-doc-ack="${esc(l.id)}" href="https://wa.me/${ph}?text=${encodeURIComponent('Recebi, estou analisando! Em breve te dou um retorno 🙏')}" target="_blank" rel="noopener noreferrer">Responder</a><button type="button" class="td-act2" data-doc-ack="${esc(l.id)}">Já respondi</button>`:`<button type="button" class="td-act2" data-doc-ack="${esc(l.id)}">Já respondi</button>`}
+  return `<div class="td-row${t.done?' done':''}${dueCls?' due-'+dueCls:''}"><span class="td-check" aria-hidden="true">${t.done?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#17120A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span>
+  <span class="td-av" style="background:${a[0]};color:${a[1]}">${esc(tdIni(l.name))}</span>
+  <span class="td-who"><span class="td-name"><button type="button" class="td-namebtn" data-ficha="${esc(l.id)}">${esc(l.name)}</button><span class="td-tag" data-pf="${perfilDe(l)}" style="background:${pf[1]};color:${pf[2]}">${pf[0]}</span></span><span class="td-ctx" title="${esc(ctx)}">${dueTxt?`<span class="td-due ${dueCls}">${dueTxt}</span> `:''}${esc(ctx)}</span></span>
+  ${t.done?'<span class="td-feito">Feito</span>':`<span class="td-acts">${act}</span>`}</div>`};
+/* relatório: onde as conversas travam */
+function renderStuckReport(){const sec=$('reports');if(!sec)return;let box=$('stuckPanel');if(!box){box=document.createElement('div');box.id='stuckPanel';box.className='panel';sec.append(box)}
+  const real=leads.filter(l=>!l.isTest&&l.stuck);const rows=TV_STAGES.filter(s=>s[0]!=='reativacao').map(([k,t])=>{const g=real.filter(l=>l.stuck.firstStage===k);const r=g.filter(l=>l.stuck.resolved).length;return {t,n:g.length,r,pct:g.length?Math.round(r/g.length*100):0}}).filter(x=>x.n);
+  const reat=leads.filter(l=>l.reactivatedAt);const reatOk=reat.filter(l=>!isClosed(l)).length;const max=Math.max(1,...rows.map(x=>x.n));
+  const worst=rows.slice().sort((a,b)=>b.n-a.n)[0];
+  box.innerHTML=`<h2 style="margin-bottom:4px">Onde as conversas travam</h2><p class="muted" style="margin:0 0 12px">Quantos clientes travaram em cada etapa e quantos voltaram a responder.</p>
+  ${worst?`<div class="wf-best">🔒 Você perde mais clientes em <b>${esc(worst.t)}</b>: ${worst.n} travaram aqui.</div>`:''}
+  ${rows.length?rows.map(x=>`<div class="wf-item"><div class="wf-lbl"><span>${esc(x.t)}</span><b>${x.n} travaram · ${x.r} reativados (${x.pct}%)</b></div><div class="wf-track"><div style="width:${Math.round(x.n/max*100)}%"></div></div></div>`).join(''):'<p class="muted">Nenhuma conversa marcada como travada ainda.</p>'}
+  ${reat.length?`<p class="muted" style="margin-top:10px">Reativações após encerramento: <b>${reat.length}</b> enviadas · <b>${reatOk}</b> voltaram para o atendimento.</p>`:''}`}
+/* configurações: lista de documentos */
+(function(){const anchor=$('cryptoState');const panel=anchor&&anchor.closest('.panel');if(!panel||$('docListPanel'))return;
+  const p=document.createElement('div');p.className='panel';p.id='docListPanel';
+  p.innerHTML='<h2>Lista de documentos</h2><p class="muted">Um documento por linha. Ajuste conforme o correspondente. Ela aparece na ficha de cada cliente e preenche o campo [documentos faltantes] das mensagens.</p><textarea id="docListText" style="min-height:150px"></textarea><div class="row" style="justify-content:flex-end"><button type="button" id="docListSave">Salvar lista</button></div>';
+  panel.after(p);$('docListText').value=docList().join('\n');
+  $('docListSave').onclick=async()=>{const v=$('docListText').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!v.length)return alert('Coloque pelo menos um documento.');settings.docList=v;try{await persist({allowEmpty:true});alert('Lista de documentos salva.')}catch(e){alert('Não foi possível salvar: '+e.message)}render()}})();
+const _renderTvBase=render;render=function(){_renderTvBase();renderStuckReport();if($('docListText')&&document.activeElement!==$('docListText'))$('docListText').value=docList().join('\n');if(dataReady)setTimeout(stuckAutoClose,0)};
 </script>
 </body></html>
