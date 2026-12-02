@@ -867,6 +867,42 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 :root:not([data-theme="dark"]):not([data-tone="mid"]) .hx .tone-switch button{color:#374151!important}
 :root:not([data-theme="dark"]):not([data-tone="mid"]) .hx .tone-switch button[aria-pressed="true"]{background:#D50000!important;color:#fff!important}
 :root:not([data-theme="dark"]):not([data-tone="mid"]) .hx #storageLabel{background:#F3F4F6!important;color:#374151!important;border:1px solid #E5E7EB!important}
+
+/* ===== Lista cabe na tela sem rolar para o lado ===== */
+@media(min-width:761px){
+ #leadRows .v3-sit{white-space:normal!important;max-width:300px}
+ #leadRows .v3-sit .tag.v3-st{white-space:nowrap}
+ #leadRows .v3-sit .v3-step{white-space:nowrap}
+ #leadRows td:nth-child(3){white-space:normal!important;max-width:170px}
+ .v3-proj{max-width:160px}
+ #leadRows td:first-child{min-width:150px!important;max-width:240px}
+ #leadRows .actions{flex-wrap:wrap!important;row-gap:5px!important}
+ #leadRows td:last-child{white-space:normal!important}
+ #leadRows .actions>.v3-del{font-size:0!important}
+}
+/* telas até 1600: Ficha, Editar e Respondeu só com ícone (o nome aparece ao passar o mouse) */
+@media(min-width:761px) and (max-width:1600px){
+ #leadRows .actions>[data-ficha],#leadRows .actions>[data-edit],#leadRows .actions>[data-replied]{font-size:0!important;gap:0!important;padding:7px 9px!important}
+ #leadRows .actions>[data-ficha]::before,#leadRows .actions>[data-edit]::before,#leadRows .actions>[data-replied]::before{width:15px;height:15px}
+ .v3-next{flex-wrap:wrap;row-gap:2px;white-space:normal}
+}
+/* telas até 1180: WhatsApp também só com ícone */
+@media(min-width:761px) and (max-width:1180px){
+ #leadRows .actions>[data-wa],#leadRows .actions>[data-chat]{font-size:0!important;gap:0!important;padding:7px 9px!important}
+ #leadRows .actions>[data-wa]::before,#leadRows .actions>[data-chat]::before{width:15px;height:15px}
+ #leadRows td{padding:7px 7px!important}
+ .v3-proj{max-width:120px}
+}
+
+.hx-r1{flex-wrap:wrap!important;row-gap:6px}
+header.brand-header.hx{max-width:100vw!important;box-sizing:border-box}
+
+@media(min-width:1601px){#leadRows td:last-child{min-width:560px}}
+@media(min-width:1181px) and (max-width:1600px){#leadRows td:last-child{min-width:390px}}
+@media(min-width:761px) and (max-width:1180px){#leadRows td:last-child{min-width:300px}#leadRows .v3-sit{max-width:220px}}
+
+@media(min-width:1181px) and (max-width:1600px){#leadRows td:last-child{min-width:440px}}
+@media(min-width:761px) and (max-width:1000px){#leadRows td:last-child{min-width:230px}#leadRows .actions>[data-early]{font-size:0!important;gap:0!important;padding:7px 9px!important}#leadRows .actions>[data-early]::before{width:15px;height:15px}#leadRows .v3-sit{max-width:180px}.v3-next small{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -3000,6 +3036,7 @@ compactLeadRows=function(){document.querySelectorAll('#leadRows tr').forEach(tr=
   /* ações com ícones */
   const A=td[5];const ic=(sel,k)=>A.querySelectorAll(sel).forEach(b=>b.classList.add('v3-btn','ic-'+k));
   ic('[data-ficha]','file');ic('[data-edit]','pencil');ic('[data-wa]','msg');ic('[data-early]','send');ic('[data-replied]','check');ic('[data-chat]','msg');
+  A.querySelectorAll('.v3-btn').forEach(b=>{const t=(b.textContent||'').trim();if(t){if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',t);if(!b.title)b.title=t}});
   A.querySelectorAll('[data-delete]').forEach(b=>{b.classList.add('v3-btn','ic-trash','v3-del');b.setAttribute('aria-label','Excluir '+l.name);b.title='Excluir este cliente (pede confirmação)'});
   /* etiqueta clicável de situação (menu rápido) */
   const tag=td[3].querySelector('.tag.v3-st');if(tag&&!tag.dataset.stChip){tag.dataset.stChip=l.id;tag.setAttribute('role','button');tag.tabIndex=0;tag.title='Clique para mudar a situação';tag.classList.add('st-chip')}
