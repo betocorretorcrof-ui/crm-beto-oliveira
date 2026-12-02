@@ -463,6 +463,11 @@ body.fic-open{overflow:hidden}
 .fdk-item{display:flex!important;align-items:flex-start;gap:11px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;cursor:pointer;background:var(--input);font-weight:500!important;color:var(--ink)!important;margin:0!important}
 .fdk-item.on{border-color:rgba(63,178,127,.6);background:rgba(63,178,127,.08)}
 .fdk-item input{width:20px!important;height:20px!important;min-width:20px;margin:1px 0 0!important;accent-color:#2E9E6B;cursor:pointer}
+
+.ds-want{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;border-left:4px solid var(--gold);background:rgba(180,135,48,.10);font-size:14.5px;line-height:1.45;color:var(--ink)}
+:root[data-tone="mid"] .ds-want{border-left-color:#E3000F;background:rgba(227,0,15,.06)}
+.ds-want-l{font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--muted)}
+.ds-want small{font-size:12px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -1696,7 +1701,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeManualMenu()});
 function painEligible(l){return !isClosed(l)&&(l.pain||spinEligible(l))}
 function lastActivity(l){const d=[];if(l.repliedDate)d.push(l.repliedDate);(l.history||[]).forEach(h=>h.confirmed&&h.date&&d.push(h.date));(l.noteLog||[]).forEach(n=>n.at&&d.push(localDay(n.at)));if(l.spin)Object.values(l.spin).forEach(x=>x&&x.at&&d.push(localDay(x.at)));if(l.painAt)d.push(localDay(l.painAt));if(l.createdDate)d.push(l.createdDate);return d.sort().pop()||''}
 function daysSince(iso){if(!iso)return null;const a=new Date(iso+'T12:00:00'),b=new Date(today()+'T12:00:00');return Math.round((b-a)/864e5)}
-function painSnippet(l){if(!painEligible(l))return '';if(!l.pain)return `<br><button type="button" class="link-btn" data-pain="${esc(l.id)}">+ anotar a dor do cliente</button>`;
+function painSnippet(l){if(!painEligible(l))return '';if(!l.pain)return `<br><button type="button" class="link-btn" data-pain="${esc(l.id)}">+ anotar o que ele quer resolver</button>`;
   const t=l.pain.length>70?l.pain.slice(0,70)+'…':l.pain;return `<br><button type="button" class="link-btn pain-snip" data-pain="${esc(l.id)}" title="${esc(l.pain)}">💬 ${esc(t)}</button>`}
 function painDialog(l){
   const o=crmModal(`<h2>💬 Dor do cliente</h2><p><b>${esc(l.name)}</b> · ${esc(formatPhone(l.phone))}</p>
@@ -1736,7 +1741,7 @@ function renderPains(){const rows=$('painRows');if(!rows)return;
     <td><div class="actions">${ph?`<a class="wa-link" data-nopace href="https://wa.me/${ph}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:''}<button type="button" class="secondary" data-pain="${esc(l.id)}">${l.pain?'Editar dor':'Anotar dor'}</button><button type="button" class="secondary" data-spin="${esc(l.id)}">SPIN ${spinDone(l)}/4</button><button type="button" class="secondary" data-pain-hist="${esc(l.id)}">Histórico</button></div></td></tr>`}).join('')
     :'<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">'+(all.length?'Nenhum cliente com esse filtro.':'Nenhum cliente conversando ainda. Quando alguém responder e você marcar "Respondeu", ele aparece aqui.')+'</td></tr>'}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-pain]');if(b){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===b.dataset.pain);if(l)painDialog(l);return}
+  const b=e.target.closest('[data-pain]');if(b){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===b.dataset.pain);if(l){desenhoDialog(l);const t=document.getElementById('ds_desejo');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}return}
   const h=e.target.closest('[data-pain-hist]');if(h){e.stopImmediatePropagation();const l=leads.find(x=>x.id===h.dataset.painHist);if(l)historyDialog(l)}},true);
 const _renderPainsBase=render;render=function(){_renderPainsBase();renderPains()};
 renderPains();
@@ -2278,6 +2283,8 @@ function desenhoDialog(l){
   const f=(id,lbl,val,ph,full)=>`<div class="field${full?' ds-full':''}"><label for="ds_${id}">${lbl}</label><input id="ds_${id}" data-ds="${id}" value="${esc(val||'')}" placeholder="${esc(ph||'')}"></div>`;
   const o=crmModal(`<h2>Desenho do cliente</h2><p><b>${esc(l.name)}</b>${l.income?` · renda no cadastro do lead: ${esc(l.income)}`:''}</p>
   <div class="ds-form">
+   <div class="ds-sec">O que ele quer resolver</div>
+   <div class="field ds-full"><label for="ds_desejo">Desejo / dor do cliente</label><textarea id="ds_desejo" data-ds="desejo" style="min-height:84px" placeholder="Ex.: paga R$ 1.300 de aluguel e o dono pediu o imóvel até março; quer um quarto para cada filho.">${esc(l.pain||'')}</textarea></div>
    <div class="ds-sec">Trabalho e renda</div>
    <div class="field"><label for="ds_trabalho">Trabalho</label><select id="ds_trabalho" data-ds="trabalho">${opt(DS_TRAB,d.trabalho)}</select></div>
    ${f('renda','Renda bruta informada pelo cliente',d.renda,'Ex.: R$ 3.200,00')}
@@ -2308,7 +2315,7 @@ function desenhoDialog(l){
   o.querySelector('[data-crm-go]').onclick=async()=>{
     const nd={};o.querySelectorAll('[data-ds]').forEach(el=>{const v=el.value.trim();if(v)nd[el.dataset.ds]=v});
     if(nd.compra==='Sozinho(a)'||!nd.compra){delete nd.coNome;delete nd.coRelacao;delete nd.coRenda}if(nd.filhos!=='Sim'){delete nd.filhosQtd;delete nd.filhosIdades}if(nd.mora!=='Aluguel')delete nd.aluguel;
-    const snap=JSON.stringify(l);const before=perfilDe(l);l.desenho=nd;nd.updatedAt=new Date().toISOString();
+    const snap=JSON.stringify(l);const before=perfilDe(l);{const dj=(nd.desejo||'').trim();delete nd.desejo;if(dj!==(l.pain||'')){if(dj){l.pain=dj;l.painAt=new Date().toISOString();l.spin=l.spin||{};const pp=l.spin.p||{};l.spin.p={note:dj,done:!!pp.done,at:l.painAt};l.noteLog=l.noteLog||[];l.noteLog.push({at:l.painAt,text:'O que o cliente quer resolver: '+dj})}else{delete l.pain;delete l.painAt}}}l.desenho=nd;nd.updatedAt=new Date().toISOString();
     l.noteLog=l.noteLog||[];l.noteLog.push({at:nd.updatedAt,text:'Desenho do cliente atualizado.'});
     crmBusy(o,true,'Salvando…');
     try{await persist();o.remove();render();const after=perfilDe(l);if(after!==before&&typeof pipeToast==='function')pipeToast('Perfil das mensagens agora: '+({emocional:'Emocional',padrao:'Padrão',analitico:'Analítico',aprovado:'Crédito aprovado'}[after]))}
@@ -2405,5 +2412,12 @@ document.addEventListener('change',async e=>{const c=e.target.closest('[data-fdk
 document.addEventListener('click',e=>{if(!e.target.closest('[data-pipe]'))return;{const lk=e.target.closest('[data-close]')&&e.target.closest('.crm-lock');if(lk)setTimeout(()=>lk.remove(),0)}setTimeout(()=>{const l=formDocsLead();if(l&&$('status')&&$('status').value!==l.status){$('status').value=l.status;try{$('status').dispatchEvent(new Event('change'))}catch{}}},400)},true);
 {const _ff=fillForm;fillForm=function(l){_ff(l);renderFormDocs()};const _rf=resetForm;resetForm=function(){_rf.apply(this,arguments);renderFormDocs()}}
 setTimeout(renderFormDocs,0);
+
+/* ===== Dor do cliente agora fica dentro do Desenho do cliente ===== */
+{const _ds=desenhoSection;desenhoSection=function(l){let h=_ds(l);if(!l.pain)return h;
+  const blk=`<div class="ds-want"><span class="ds-want-l">💬 O QUE ELE QUER RESOLVER</span><span>${esc(l.pain)}</span>${l.painAt?`<small class="muted">Anotado em ${fmtDate(localDay(l.painAt))}</small>`:''}</div>`;
+  h=h.replace('<p class="muted" style="margin:0">Ainda vazio.','<p class="muted" style="margin:0">Complete o resto:');
+  const i=h.indexOf('</div>');return i<0?h:h.slice(0,i+6)+blk+h.slice(i+6)}}
+{const nb=document.querySelector('nav.nav [data-tab="pains"]');if(nb)nb.remove();const _st=showTab;showTab=function(t){return _st.call(this,t==='pains'?'today':t)}}
 </script>
 </body></html>
