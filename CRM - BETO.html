@@ -410,6 +410,59 @@ body.fic-open{overflow:hidden}
 .ck-box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
 .ck.on .ck-box{background:#3FB27F;border-color:#3FB27F;color:#fff}
 .ck.on{border-color:rgba(63,178,127,.5)!important}
+
+/* Desenho do cliente */
+.ds-card{border:1px solid var(--border);border-radius:16px;padding:14px;background:var(--input)}
+.ds-list{display:flex;flex-direction:column;gap:7px}
+.ds-item{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.ds-ic{flex:none;width:22px;text-align:center}
+.ds-diff{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--border);padding-top:8px}
+.ds-keys{display:flex;flex-wrap:wrap;gap:5px}
+.ds-key{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.ds-key.on{color:#2F855A;border-color:rgba(63,178,127,.5);background:rgba(63,178,127,.10)}
+:root[data-theme="dark"] .ds-key.on{color:#7FD8A8}
+.ds-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.ds-form .field{margin:0}
+.ds-sec{grid-column:1/-1;font-size:12px;letter-spacing:1.4px;font-weight:700;color:var(--gold);margin-top:10px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.ds-full,.ds-co,.ds-kids{grid-column:1/-1}
+.ds-co{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
+.ds-kids{display:grid;grid-template-columns:1fr 2fr;gap:4px 14px}
+@media(max-width:600px){.ds-form,.ds-co,.ds-kids{grid-template-columns:1fr}}
+
+/* Checklist Caixa */
+#docListPanel{display:none!important}
+.dk-card{display:flex;flex-direction:column;gap:9px}
+.dk-tipo{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--input);align-self:flex-start}
+.dk-tipo button{background:transparent!important;border:0!important;color:var(--muted)!important;padding:7px 12px!important;border-radius:9px!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
+.dk-tipo button[aria-pressed="true"]{background:var(--gold)!important;color:#17120A!important}
+:root[data-tone="mid"] .dk-tipo button[aria-pressed="true"]{background:#E3000F!important;color:#fff!important}
+.dk-status{padding:11px 13px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.45}
+.dk-status.full{background:rgba(63,178,127,.14);border:1px solid rgba(63,178,127,.55);color:#1F7A4D}
+.dk-status.simpl{background:rgba(232,162,58,.14);border:1px solid rgba(232,162,58,.55);color:#9A5B00}
+.dk-status.no{background:rgba(229,103,92,.10);border:1px solid rgba(229,103,92,.45);color:#B3372D}
+:root[data-theme="dark"] .dk-status.full{color:#8EE0B5}:root[data-theme="dark"] .dk-status.simpl{color:#F3C17A}:root[data-theme="dark"] .dk-status.no{color:#F3A39C}
+.dk-txt{display:flex;flex-direction:column;gap:2px;text-align:left}
+.dk-txt small{font-size:12px;color:var(--muted);font-weight:400}
+.dk-s{display:inline-block;font-size:10px;letter-spacing:.6px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(106,167,255,.18);color:#1D5DAA;vertical-align:middle}
+:root[data-theme="dark"] .dk-s{color:#A9CBFF}
+
+/* Menu lateral com rolagem própria */
+@media(min-width:901px){
+.nav{position:sticky!important;top:14px!important;max-height:calc(100vh - 28px)!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;flex-wrap:nowrap!important}
+.nav::-webkit-scrollbar{width:10px}
+.nav::-webkit-scrollbar-thumb{border-width:2px}
+.nav button{flex-shrink:0}
+}
+
+/* Documentação no Editar */
+.fdk-card{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;margin:6px 0 14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.fdk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fdk-title{font-weight:700;font-size:15px;color:var(--ink)}
+.fdk-hint{margin:0;font-size:13.5px}
+.fdk-list{display:flex;flex-direction:column;gap:6px}
+.fdk-item{display:flex!important;align-items:flex-start;gap:11px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;cursor:pointer;background:var(--input);font-weight:500!important;color:var(--ink)!important;margin:0!important}
+.fdk-item.on{border-color:rgba(63,178,127,.6);background:rgba(63,178,127,.08)}
+.fdk-item input{width:20px!important;height:20px!important;min-width:20px;margin:1px 0 0!important;accent-color:#2E9E6B;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -421,7 +474,7 @@ body.fic-open{overflow:hidden}
 <nav class="nav" aria-label="Menu principal"><div class="nav-heading">MENU DE TRABALHO</div><button data-tab="dashboard" class="">▦ &nbsp; Painel</button><button data-tab="leads" class="">♙ &nbsp; Clientes</button><button data-tab="agenda" class="">▤ &nbsp; Agenda</button><button data-tab="followup" class="">✉ &nbsp; Follow-up do dia</button><button data-tab="pool" class="">⊕ &nbsp; Leads à parte</button><button data-tab="reports" class="">▥ &nbsp; Relatórios</button><button data-tab="settings" class="active">⚙ &nbsp; Configurações</button></nav>
 <section id="dashboard" class="tab hidden"><div class="dashboard-intro"><div><span class="eyebrow">VISÃO GERAL · NOVEMBRO 2026 EM DIANTE</span><h2>Seu desempenho comercial</h2><p>Atendimentos, evolução e oportunidades em um só lugar.</p></div><button class="dashboard-report" type="button" data-go="reports">↗ Ver relatórios</button></div><div class="grid" id="metrics"></div><div class="analytics-grid"><article class="analytics-card analytics-wide"><div class="analytics-head"><div><span class="eyebrow">ATIVIDADE</span><h3>Leads recebidos · últimos 7 dias</h3></div><span class="analytics-chip">Dados reais</span></div><div id="leadChart" class="lead-chart"></div></article><article class="analytics-card"><div class="analytics-head"><div><span class="eyebrow">FUNIL COMERCIAL</span><h3>Etapas de atendimento</h3></div></div><div id="funnelChart" class="funnel-chart"></div></article></div><div class="panel" style="margin-top:15px"><div class="row"><h2>Atendimentos pendentes</h2><span class="spacer"></span><button class="secondary" data-go="agenda">Ver agenda</button></div><div id="dashboardAgenda"></div></div></section>
 <section id="followup" class="tab hidden"><div class="panel"><div class="row"><div><h2>Follow-up do dia</h2><p class="muted">Primeiros contatos enviados entre 07:00 e 17:00 aparecem aqui no mesmo dia; após 17:01, no dia seguinte. Ao clicar em Enviar, o follow-up já é registrado.</p></div><span class="spacer"></span><span class="tag" id="followupCount"></span></div><div id="followupRows"></div></div></section>
-<section id="leads" class="tab hidden"><div class="panel"><div class="row"><h2>Cadastro de cliente</h2><span class="spacer"></span><button id="clearForm" class="secondary">Novo / Limpar</button></div><input type="hidden" id="leadId" value=""><div class="quick-box"><div class="field" style="margin-bottom:10px"><label for="quickText">Cadastro rápido — Cole as informações do lead</label><textarea id="quickText" placeholder="Cole aqui os dados copiados do portal da MRV (ou comece com &quot;Lead próprio&quot; / &quot;Lead particular&quot;)."></textarea></div><div class="row"><label for="quickStage" style="font-weight:700">Este lead está na:</label><select id="quickStage" style="width:auto;min-width:190px"><option value="1">1ª mensagem</option><option value="2">2ª mensagem</option><option value="3">3ª mensagem</option></select><label for="quickCredit" style="font-weight:700">Crédito aprovado?</label><select id="quickCredit" style="width:auto;min-width:120px"><option value="">Não / não sei</option><option value="sim">Sim</option></select><button type="button" id="quickFill">Preencher automaticamente</button><button type="button" id="quickClear" class="secondary">Limpar texto</button><span class="muted">Nada é salvo até você clicar em "Salvar cliente".</span></div><div id="quickPreview" class="parsed-preview hidden"></div></div><div class="two"><div class="field"><label>Nome *</label><input id="name" maxlength="120" required=""></div><div class="field"><label>WhatsApp com DDD *</label><input id="phone" type="tel" placeholder="(15) 99999-9999" maxlength="22" required=""></div><div class="field"><label>Renda mensal (R$) — opcional</label><input id="income" inputmode="decimal" placeholder="R$ 7.000,00  (ou digite 3,5 = R$ 3.500)"></div><div class="field"><label>Construtora</label><select id="builder"><option value="MRV">MRV</option><option value="Outros">Outros</option></select></div><div class="field" id="projectField"><label>Empreendimento MRV</label><input id="project" list="projects" placeholder="Selecione ou digite"><datalist id="projects"><option value="Solar dos Eucaliptos (zona norte)"></option><option value="Scarpone (zona leste)"></option><option value="Veredas (zona oeste)"></option><option value="Campos Dourados (zona oeste)"></option><option value="Lago de Davos (zona oeste)"></option><option value="Gran Campolim (zona sul)"></option><option value="Don Paglaito (zona sul)"></option><option value="Solar da Ilha (Itu)"></option></datalist></div><div class="field"><label>Situação</label><select id="status"><option value="atendimento">Em atendimento</option><option value="documentos">Analisando a documentação</option><option value="aprovado">Aprovado</option><option value="fechado">Contrato assinado</option><option value="futuro">Chamar futuramente (4 meses)</option><option value="visita">Visita agendada</option><option value="encerrado">Encerrado</option><option value="naoquer">Cliente não quer mais contato</option></select></div><div class="field"><label>Data de entrada</label><input id="createdDate" type="date"></div><div class="field"><label>Crédito já aprovado na Caixa?</label><select id="creditOk"><option value="">Não / não sei</option><option value="sim">Sim, já aprovado (veio de outro corretor)</option></select><small class="muted">Se sim, as mensagens falam da aprovação e oferecem outras unidades.</small></div><div class="field" id="startStageField"><label>Em atendimento — chamada</label><select id="startStage"><option value="1">1ª chamada</option><option value="2">2ª chamada</option><option value="3">3ª chamada</option></select><small class="muted">A próxima mensagem que o CRM vai pedir para enviar.</small></div><div class="field hidden" id="approvedField"><label>Aprovado?</label><select id="approved"><option value="sim">Sim</option><option value="nao">Não</option></select></div><div class="field hidden" id="visitField"><label>Data da visita</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="visitDate" type="date"><input id="visitTime" type="time" style="max-width:130px" title="Horário (opcional)"></div><small class="muted">O CRM avisa um dia antes.</small></div><div class="field hidden" id="futureDateField"><label>Data-base para retorno (4 meses)</label><input id="futureDate" type="date"><small id="futurePreview" class="muted">Retorno em 05/03/2027</small></div></div><div class="field hidden" id="repliedField"><label class="switch"><input type="checkbox" id="replied"> Cliente respondeu — interromper as cobranças automáticas (2ª chamada e encerramento)</label></div><div class="field"><label>Origem do lead</label><div class="row" style="gap:20px;padding:10px 0"><label class="switch"><input type="radio" name="leadOrigin" id="leadMRV" value="MRV" checked=""> Lead MRV</label><label class="switch"><input type="radio" name="leadOrigin" id="leadParticular" value="Particular"> Lead particular</label></div></div><div class="row"><button id="saveLead" class="green">Salvar cliente</button><span id="saveMsg" class="muted"></span></div></div><div id="undoBar" class="notice ok hidden"></div><div class="panel"><div class="row"><h2>Lista de clientes</h2><span class="spacer"></span><input id="searchLead" style="max-width:290px" placeholder="Buscar nome ou telefone (só números serve)"><select id="stageFilter" style="max-width:300px" title="Filtrar pela etapa da chamada"></select></div><div class="pager" id="pagerTop"></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Construtora / Empreendimento</th><th>Situação</th><th>Próximo contato</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table></div><div class="pager" id="pagerBottom"></div></div></section>
+<section id="leads" class="tab hidden"><div class="panel"><div class="row"><h2>Cadastro de cliente</h2><span class="spacer"></span><button id="clearForm" class="secondary">Novo / Limpar</button></div><input type="hidden" id="leadId" value=""><div class="quick-box"><div class="field" style="margin-bottom:10px"><label for="quickText">Cadastro rápido — Cole as informações do lead</label><textarea id="quickText" placeholder="Cole aqui os dados copiados do portal da MRV (ou comece com &quot;Lead próprio&quot; / &quot;Lead particular&quot;)."></textarea></div><div class="row"><label for="quickStage" style="font-weight:700">Este lead está na:</label><select id="quickStage" style="width:auto;min-width:190px"><option value="1">1ª mensagem</option><option value="2">2ª mensagem</option><option value="3">3ª mensagem</option></select><label for="quickCredit" style="font-weight:700">Crédito aprovado?</label><select id="quickCredit" style="width:auto;min-width:120px"><option value="">Não / não sei</option><option value="sim">Sim</option></select><button type="button" id="quickFill">Preencher automaticamente</button><button type="button" id="quickClear" class="secondary">Limpar texto</button><span class="muted">Nada é salvo até você clicar em "Salvar cliente".</span></div><div id="quickPreview" class="parsed-preview hidden"></div></div><div class="two"><div class="field"><label>Nome *</label><input id="name" maxlength="120" required=""></div><div class="field"><label>WhatsApp com DDD *</label><input id="phone" type="tel" placeholder="(15) 99999-9999" maxlength="22" required=""></div><div class="field"><label>Renda mensal (R$) — opcional</label><input id="income" inputmode="decimal" placeholder="R$ 7.000,00  (ou digite 3,5 = R$ 3.500)"></div><div class="field"><label>Construtora</label><select id="builder"><option value="MRV">MRV</option><option value="Outros">Outros</option></select></div><div class="field" id="projectField"><label>Empreendimento MRV</label><input id="project" list="projects" placeholder="Selecione ou digite"><datalist id="projects"><option value="Solar dos Eucaliptos (zona norte)"></option><option value="Scarpone (zona leste)"></option><option value="Veredas (zona oeste)"></option><option value="Campos Dourados (zona oeste)"></option><option value="Lago de Davos (zona oeste)"></option><option value="Gran Campolim (zona sul)"></option><option value="Don Paglaito (zona sul)"></option><option value="Solar da Ilha (Itu)"></option></datalist></div><div class="field"><label>Situação</label><select id="status"><option value="atendimento">Em atendimento</option><option value="documentos">Analisando a documentação</option><option value="aprovado">Aprovado</option><option value="fechado">Contrato assinado</option><option value="futuro">Chamar futuramente (4 meses)</option><option value="visita">Visita agendada</option><option value="encerrado">Encerrado</option><option value="naoquer">Cliente não quer mais contato</option></select></div><div class="field"><label>Data de entrada</label><input id="createdDate" type="date"></div><div class="field"><label>Crédito já aprovado na Caixa?</label><select id="creditOk"><option value="">Não / não sei</option><option value="sim">Sim, já aprovado (veio de outro corretor)</option></select><small class="muted">Se sim, as mensagens falam da aprovação e oferecem outras unidades.</small></div><div class="field" id="startStageField"><label>Em atendimento — chamada</label><select id="startStage"><option value="1">1ª chamada</option><option value="2">2ª chamada</option><option value="3">3ª chamada</option></select><small class="muted">A próxima mensagem que o CRM vai pedir para enviar.</small></div><div class="field hidden" id="approvedField"><label>Aprovado?</label><select id="approved"><option value="sim">Sim</option><option value="nao">Não</option></select></div><div class="field hidden" id="visitField"><label>Data da visita</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="visitDate" type="date"><input id="visitTime" type="time" style="max-width:130px" title="Horário (opcional)"></div><small class="muted">O CRM avisa um dia antes.</small></div><div class="field hidden" id="futureDateField"><label>Data-base para retorno (4 meses)</label><input id="futureDate" type="date"><small id="futurePreview" class="muted">Retorno em 05/03/2027</small></div></div><div class="field hidden" id="repliedField"><label class="switch"><input type="checkbox" id="replied"> Cliente respondeu — interromper as cobranças automáticas (2ª chamada e encerramento)</label></div><div class="field"><label>Origem do lead</label><div class="row" style="gap:20px;padding:10px 0"><label class="switch"><input type="radio" name="leadOrigin" id="leadMRV" value="MRV" checked=""> Lead MRV</label><label class="switch"><input type="radio" name="leadOrigin" id="leadParticular" value="Particular"> Lead particular</label></div></div><div id="formDocs" class="fdk-card hidden"></div><div class="row"><button id="saveLead" class="green">Salvar cliente</button><span id="saveMsg" class="muted"></span></div></div><div id="undoBar" class="notice ok hidden"></div><div class="panel"><div class="row"><h2>Lista de clientes</h2><span class="spacer"></span><input id="searchLead" style="max-width:290px" placeholder="Buscar nome ou telefone (só números serve)"><select id="stageFilter" style="max-width:300px" title="Filtrar pela etapa da chamada"></select></div><div class="pager" id="pagerTop"></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Construtora / Empreendimento</th><th>Situação</th><th>Próximo contato</th><th>Ações</th></tr></thead><tbody id="leadRows"></tbody></table></div><div class="pager" id="pagerBottom"></div></div></section>
 <section id="agenda" class="tab hidden"><div class="panel"><h2>Agenda de contatos</h2><p class="muted">Ao clicar em WhatsApp, a mensagem já é registrada como enviada. Se o número não existir no WhatsApp, use Excluir na aba Clientes.</p><div class="row"><button data-filter="due" class="filterBtn">Pendentes e vencidos</button><button data-filter="all" class="filterBtn secondary">Todos os agendados</button></div><div id="agendaItems"></div></div></section>
 <section id="pool" class="tab hidden poolbox"><div class="panel"><div class="row"><div><h2>Leads à parte</h2><p class="muted">Listas recebidas em folha, PDF ou Excel (fora da MRV). Ficam guardadas aqui, separadas dos clientes, até você clicar em Atender.</p></div><span class="spacer"></span><span class="tag" id="poolCount"></span></div><div id="poolBar" class="notice hidden"></div><h3>Incluir leads</h3><div class="field"><label for="poolText">Cole a lista (nome e telefone, um por linha)</label><textarea id="poolText" rows="6" placeholder="Maria Souza 15 99123-4567
 João Lima;(15) 99876-5432"></textarea></div><div class="row"><div class="field"><label for="poolFile">Ou escolha um arquivo (.xlsx, .csv ou .txt)</label><input type="file" id="poolFile" accept=".xlsx,.xls,.csv,.txt,.pdf"></div><div class="field"><label for="poolSource">Nome da lista (opcional)</label><input id="poolSource" placeholder="Ex.: Folha 05/11"></div></div><div class="row"><button type="button" id="poolRead">Ler lista</button><button type="button" id="poolClear" class="secondary">Limpar</button></div><div id="poolPreview" class="hidden"></div><details style="margin-top:14px"><summary>Adicionar um por um</summary><div class="row" style="margin-top:10px"><div class="field"><label for="poolOneName">Nome</label><input id="poolOneName"></div><div class="field"><label for="poolOnePhone">WhatsApp</label><input id="poolOnePhone" inputmode="tel" placeholder="(15) 99999-9999"></div><button type="button" id="poolOneAdd">Adicionar</button></div></details></div><div class="panel"><div class="row"><h3>Lista guardada</h3><span class="spacer"></span><input id="poolSearch" placeholder="Buscar nome ou telefone" style="max-width:260px"></div><div class="row" style="margin:10px 0"><button type="button" id="poolSelAll" class="secondary">Selecionar página</button><button type="button" id="poolAtender" disabled="">Atender selecionados</button><span class="muted" id="poolSelCount"></span></div><div id="poolRows"></div><div id="poolPager" class="row" style="margin-top:10px"></div></div></section><section id="reports" class="tab hidden"><div class="panel"><div class="row"><h2>Relatórios e conversão</h2><span class="spacer"></span><button id="generatePdf" type="button">Gerar relatório em PDF</button></div><div class="report-controls"><div class="field"><label>Período</label><select id="reportPeriod"><option value="week">Esta semana</option><option value="month" selected="">Este mês</option><option value="custom">Personalizado</option></select></div><div class="field"><label>De</label><input type="date" id="reportStart" disabled=""></div><div class="field"><label>Até</label><input type="date" id="reportEnd" disabled=""></div></div><p class="muted">Escolha o período e clique em Gerar relatório em PDF. Na janela de impressão, selecione “Salvar como PDF”.</p><h2>Indicadores de conversão</h2><p class="muted">Período de referência: leads com data de entrada a partir de 01/11/2026. Vendas e conversões consideram os registros desse grupo.</p><div class="grid" id="reportMetrics"></div><h3>Funil de clientes</h3><div id="statusBreakdown"></div><h3>Origem por construtora</h3><div id="builderBreakdown"></div></div></section>
@@ -1930,7 +1983,7 @@ function renderFicha(){
   const a=TD_AV[tdHash(l.id)%TD_AV.length],pf=TD_TAGS[perfilDe(l)]||TD_TAGS.padrao,ph=digitsPhone(l.phone),n=nextContact(l),closed=isClosed(l);
   const isMRV=l.origin==='MRV'||(!l.origin&&l.builder==='MRV');
   const waNext=n&&n.stage>=1&&n.stage<=3&&ph;
-  const facts=[['Renda',l.income||'Não informada'],['Empreendimento',l.project||(isMRV?'Não informado':'—')],['Cadastro',l.createdDate?fmtDate(l.createdDate):'—'],
+  const facts=[['Renda',(l.desenho&&l.desenho.renda)?l.desenho.renda+' (cliente)':(l.income?l.income+' (cadastro)':'Não informada')],['Empreendimento',l.project||(isMRV?'Não informado':'—')],['Cadastro',l.createdDate?fmtDate(l.createdDate):'—'],
     ['Próximo contato',closed?'Encerrado':n?(n.stage===4?'Retorno ':n.stage+'ª chamada ')+(n.date?'· '+tdWhen(n.date):''):(l.replied?'Em conversa':'—')]];
   const sd=typeof spinDone==='function'?spinDone(l):0;const pipe=docsBox(l);const tl=fichaTimeline(l);
   box.innerHTML=`
@@ -2144,7 +2197,7 @@ function fichaChecklists(l){
     stuck=`<section class="tv-card"><div class="fic-row"><span class="fic-lbl">🔒 CONVERSA TRAVADA</span><span class="tag ${dd>=0?'due-over':dd===-1?'due-soon':''}">${dd>0?'Atrasada '+dd+'d':dd===0?'Tentar hoje':dd===-1?'Tentar amanhã':'Próxima em '+fmtDate(due).slice(0,5)}</span></div>
      <div>Etapa: <b>${esc(tvLabel(s.stage))}</b> · desde ${fmtDate(s.since)} · ${(s.tries||[]).length} tentativa(s)${sug==='ultima'?' · <b>sugerido: Última tentativa</b>':sug==='encerrar'?' · <b>última tentativa enviada</b>':''}</div>
      <div class="fic-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button type="button" class="green" data-stuck-open="${esc(l.id)}">Próxima mensagem</button><button type="button" class="secondary" data-stuck-resolve="${esc(l.id)}">Respondeu</button></div></section>`}
-  return stuck+docs+prof}
+  return stuck+desenhoSection(l)}
 document.addEventListener('click',async e=>{
   const so=e.target.closest('[data-stuck-open]');if(so){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===so.dataset.stuckOpen);if(l)stuckDialog(l);return}
   const sr=e.target.closest('[data-stuck-resolve]');if(sr){e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===sr.dataset.stuckResolve);if(l)stuckResolve(l);return}
@@ -2192,5 +2245,165 @@ function renderStuckReport(){const sec=$('reports');if(!sec)return;let box=$('st
   panel.after(p);$('docListText').value=docList().join('\n');
   $('docListSave').onclick=async()=>{const v=$('docListText').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!v.length)return alert('Coloque pelo menos um documento.');settings.docList=v;try{await persist({allowEmpty:true});alert('Lista de documentos salva.')}catch(e){alert('Não foi possível salvar: '+e.message)}render()}})();
 const _renderTvBase=render;render=function(){_renderTvBase();renderStuckReport();if($('docListText')&&document.activeElement!==$('docListText'))$('docListText').value=docList().join('\n');if(dataReady)setTimeout(stuckAutoClose,0)};
+
+/* ===================== DESENHO DO CLIENTE ===================== */
+var DS_TRAB=['','CLT (registrado)','Autônomo / por conta própria','MEI / empresário','Servidor público','Aposentado / pensionista','Outro'];
+var DS_COMPRA=['','Sozinho(a)','Com cônjuge / companheiro(a)','Com familiar','Com outra pessoa'];
+var DS_MORA=['','Aluguel','Com a família','Casa própria','Cedida / de favor','Outro'];
+function fmtBRL(n){return n==null?'':'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dsIncome(l){const d=l.desenho||{};const a=parseBRL(d.renda),b=d.compra&&d.compra!=='Sozinho(a)'?parseBRL(d.coRenda):null;if(a==null&&b==null)return null;return (a||0)+(b||0)}
+/* a renda que o cliente informou (somada à de quem compra junto) vale mais que a do lead */
+const _perfilDeDs=perfilDe;
+perfilDe=function(l){const n=dsIncome(l);if(n==null||l.creditOk)return _perfilDeDs(l);if(n>0&&n<=5500)return 'emocional';if(n>7000)return 'analitico';return 'padrao'};
+function dsAnswered(l){const d=l.desenho||{},q=l.profileQ||{};return {clt:!!(d.trabalho||q.clt),renda:!!(d.renda||q.renda),sozinho:!!(d.compra||q.sozinho),fgts:!!(d.fgts||d.guardado||q.fgts),filhos:!!(d.filhos||q.filhos)}}
+function desenhoSection(l){
+  const d=l.desenho||{},ans=dsAnswered(l),n=Object.values(ans).filter(Boolean).length;const fam=dsIncome(l);const items=[];
+  if(d.trabalho||d.renda)items.push(['💼',[d.trabalho,d.renda?'renda bruta '+d.renda:''].filter(Boolean).join(' · ')]);
+  if(d.compra){let t=d.compra;if(d.compra!=='Sozinho(a)'){t+=d.coNome?': '+d.coNome:'';if(d.coRelacao)t+=' ('+d.coRelacao+')';if(d.coRenda)t+=' · renda '+d.coRenda}items.push(['👥',t])}
+  if(fam!=null&&d.compra&&d.compra!=='Sozinho(a)'&&parseBRL(d.coRenda))items.push(['🧮','Renda familiar: '+fmtBRL(fam)]);
+  if(d.filhos)items.push(['👶',d.filhos==='Não'?'Sem filhos':(d.filhosQtd?d.filhosQtd+(Number(d.filhosQtd)===1?' filho':' filhos'):'Tem filhos')+(d.filhosIdades?' ('+d.filhosIdades+')':'')]);
+  if(d.pets)items.push(['🐾',d.pets]);
+  if(d.mora)items.push(['🏠',d.mora+(d.mora==='Aluguel'&&d.aluguel?' · paga '+d.aluguel:'')]);
+  if(d.fgts||d.guardado)items.push(['💰',[d.fgts?'FGTS '+d.fgts:'',d.guardado?'guardado '+d.guardado:''].filter(Boolean).join(' · ')]);
+  if(d.regiao)items.push(['📍',d.regiao]);
+  if(d.prazo)items.push(['📅','Quer mudar: '+d.prazo]);
+  if(d.obs)items.push(['📝',d.obs]);
+  const leadInc=l.income&&d.renda&&parseBRL(l.income)!==parseBRL(d.renda)?`<div class="ds-diff">Renda no cadastro do lead: ${esc(l.income)} · informada pelo cliente: <b>${esc(d.renda)}</b></div>`:'';
+  return `<section class="ds-card"><div class="fic-row"><span class="fic-lbl">DESENHO DO CLIENTE</span><span class="muted">${n} de 5 perguntas-chave</span></div>
+   ${items.length?`<div class="ds-list">${items.map(([i,t])=>`<div class="ds-item"><span class="ds-ic" aria-hidden="true">${i}</span><span>${esc(t)}</span></div>`).join('')}</div>${leadInc}`:'<p class="muted" style="margin:0">Ainda vazio. Vá preenchendo conforme a conversa: quem compra junto, filhos, animais, trabalho, renda que o cliente informou…</p>'}
+   <div class="ds-keys">${PROFILE_Q.map(([k,t])=>`<span class="ds-key${ans[k]?' on':''}">${ans[k]?'✓':'○'} ${esc(t)}</span>`).join('')}</div>
+   <div class="fic-row" style="justify-content:flex-start"><button type="button" class="green" data-ds-edit="${esc(l.id)}">${items.length?'Editar desenho':'Preencher desenho'}</button></div></section>`}
+function desenhoDialog(l){
+  const d=l.desenho||{};const opt=(arr,v)=>arr.map(x=>`<option value="${esc(x)}"${x===(v||'')?' selected':''}>${x||'—'}</option>`).join('');
+  const f=(id,lbl,val,ph,full)=>`<div class="field${full?' ds-full':''}"><label for="ds_${id}">${lbl}</label><input id="ds_${id}" data-ds="${id}" value="${esc(val||'')}" placeholder="${esc(ph||'')}"></div>`;
+  const o=crmModal(`<h2>Desenho do cliente</h2><p><b>${esc(l.name)}</b>${l.income?` · renda no cadastro do lead: ${esc(l.income)}`:''}</p>
+  <div class="ds-form">
+   <div class="ds-sec">Trabalho e renda</div>
+   <div class="field"><label for="ds_trabalho">Trabalho</label><select id="ds_trabalho" data-ds="trabalho">${opt(DS_TRAB,d.trabalho)}</select></div>
+   ${f('renda','Renda bruta informada pelo cliente',d.renda,'Ex.: R$ 3.200,00')}
+   <div class="ds-sec">Quem compra</div>
+   <div class="field"><label for="ds_compra">Compra</label><select id="ds_compra" data-ds="compra">${opt(DS_COMPRA,d.compra)}</select></div>
+   <div class="ds-co" data-ds-co>${f('coNome','Nome de quem compra junto',d.coNome,'Ex.: Marcos')}${f('coRelacao','Parentesco / relação',d.coRelacao,'Ex.: marido, mãe, irmã')}${f('coRenda','Renda bruta dessa pessoa',d.coRenda,'Ex.: R$ 2.500,00')}</div>
+   <div class="ds-sec">Família</div>
+   <div class="field"><label for="ds_filhos">Tem filhos?</label><select id="ds_filhos" data-ds="filhos">${opt(['','Não','Sim'],d.filhos)}</select></div>
+   <div class="ds-kids" data-ds-kids>${f('filhosQtd','Quantos',d.filhosQtd,'Ex.: 2')}${f('filhosIdades','Idades',d.filhosIdades,'Ex.: 5 e 9 anos')}</div>
+   ${f('pets','Animais de estimação',d.pets,'Ex.: 1 cachorro de porte grande',true)}
+   <div class="ds-sec">Moradia e entrada</div>
+   <div class="field"><label for="ds_mora">Onde mora hoje</label><select id="ds_mora" data-ds="mora">${opt(DS_MORA,d.mora)}</select></div>
+   ${f('aluguel','Valor do aluguel',d.aluguel,'Ex.: R$ 1.300,00')}
+   ${f('fgts','FGTS',d.fgts,'Ex.: R$ 12.000,00')}
+   ${f('guardado','Valor guardado',d.guardado,'Ex.: R$ 5.000,00')}
+   <div class="ds-sec">Preferências</div>
+   ${f('regiao','Região / bairro desejado',d.regiao,'Ex.: Zona Norte, perto da escola')}
+   ${f('prazo','Quando quer mudar',d.prazo,'Ex.: até março')}
+   <div class="field ds-full"><label for="ds_obs">Observações</label><textarea id="ds_obs" data-ds="obs" placeholder="Qualquer detalhe que ajude no atendimento">${esc(d.obs||'')}</textarea></div>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="secondary" data-cancel>Cancelar</button><button type="button" class="green" data-crm-go>Salvar desenho</button></div>`);
+  o.querySelector('.crm-lock-box').style.maxWidth='720px';
+  const g=id=>o.querySelector(`[data-ds="${id}"]`);
+  const toggle=()=>{o.querySelector('[data-ds-co]').style.display=g('compra').value&&g('compra').value!=='Sozinho(a)'?'':'none';o.querySelector('[data-ds-kids]').style.display=g('filhos').value==='Sim'?'':'none';g('aluguel').closest('.field').style.display=g('mora').value==='Aluguel'?'':'none'};
+  ['compra','filhos','mora'].forEach(k=>g(k).addEventListener('change',toggle));toggle();
+  ['renda','coRenda','aluguel','fgts','guardado'].forEach(k=>g(k).addEventListener('blur',()=>{const n=parseBRL(g(k).value);if(n!=null)g(k).value=fmtBRL(n)}));
+  o.querySelector('[data-cancel]').onclick=()=>o.remove();
+  o.querySelector('[data-crm-go]').onclick=async()=>{
+    const nd={};o.querySelectorAll('[data-ds]').forEach(el=>{const v=el.value.trim();if(v)nd[el.dataset.ds]=v});
+    if(nd.compra==='Sozinho(a)'||!nd.compra){delete nd.coNome;delete nd.coRelacao;delete nd.coRenda}if(nd.filhos!=='Sim'){delete nd.filhosQtd;delete nd.filhosIdades}if(nd.mora!=='Aluguel')delete nd.aluguel;
+    const snap=JSON.stringify(l);const before=perfilDe(l);l.desenho=nd;nd.updatedAt=new Date().toISOString();
+    l.noteLog=l.noteLog||[];l.noteLog.push({at:nd.updatedAt,text:'Desenho do cliente atualizado.'});
+    crmBusy(o,true,'Salvando…');
+    try{await persist();o.remove();render();const after=perfilDe(l);if(after!==before&&typeof pipeToast==='function')pipeToast('Perfil das mensagens agora: '+({emocional:'Emocional',padrao:'Padrão',analitico:'Analítico',aprovado:'Crédito aprovado'}[after]))}
+    catch(e){const b=JSON.parse(snap);Object.keys(l).forEach(k=>delete l[k]);Object.assign(l,b);crmBusy(o,false);alert('Não foi possível salvar: '+e.message)}};
+  g('trabalho').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ds-edit]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===b.dataset.dsEdit);if(l)desenhoDialog(l)},true);
+
+/* ===================== CHECKLIST DE DOCUMENTAÇÃO CAIXA / MRV ===================== */
+var DOCS_BASE=[
+ {k:'id',t:'CNH, ou RG e CPF',s:true,short:'CNH ou RG e CPF'},
+ {k:'civil',t:'Certidão de estado civil',h:'Solteiro: nascimento · casado: casamento · viúvo/divorciado: casamento com averbação',s:true,short:'certidão de estado civil'},
+ {k:'renda',t:'3 últimos holerites',s:true,short:'3 últimos holerites',formal:true},
+ {k:'extratos',t:'6 últimos extratos bancários com movimentação da conta corrente',s:true,short:'6 últimos extratos bancários',informal:true},
+ {k:'prolabore',t:'6 últimos pró-labores com guia do INSS',h:'Se possuir',s:false,short:'pró-labores com guia do INSS',informal:true},
+ {k:'ir',t:'Recibo e declaração do IR',s:true,short:'recibo e declaração do IR'},
+ {k:'resid',t:'Comprovante de residência de até 60 dias',s:true,short:'comprovante de residência'},
+ {k:'mo',t:'M.O assinado',h:'Autorização para a Caixa fazer a análise de crédito',s:true,short:'M.O assinado'},
+ {k:'contato',t:'E-mail e telefone',s:true,short:'e-mail e telefone'},
+ {k:'ctps',t:'CTPS',s:false,short:'CTPS'},
+ {k:'fgts',t:'Extrato do FGTS',s:false,short:'extrato do FGTS'},
+ {k:'dep',t:'Certidão de nascimento dos dependentes menores de 18 anos',s:false,short:'certidão de nascimento dos dependentes'}];
+var DOC_SIMPL_TPL='[Nome], boa notícia! Com os documentos que você já mandou, dá para subir a sua análise agora, de forma simplificada. Só preciso que você preencha a ficha de autodeclaração da MRV, que eu te mando agora. Assim que ela voltar preenchida, eu subo a sua pasta.';
+TEMPLATES.doc_simplificada=DOC_SIMPL_TPL;if(!('doc_simplificada' in templates))templates.doc_simplificada=DOC_SIMPL_TPL;
+PERFIL_LABELS.doc_simplificada='📁 Documentação — dá para subir na simplificada';
+function rendaTipo(l){if(l.rendaTipo)return l.rendaTipo;const t=(l.desenho&&l.desenho.trabalho)||'';return /Autônomo|MEI/i.test(t)?'informal':'formal'}
+function docItems(l){const inf=rendaTipo(l)==='informal';return DOCS_BASE.filter(d=>inf?!d.formal:!d.informal)}
+function docOk(l,k){return !!(l.docs&&l.docs[k])}
+/* compatibilidade com as mensagens ([documento], [documentos faltantes]) e com o resto do CRM */
+docList=function(){return DOCS_BASE.map(d=>d.short)};
+docsGot=function(l){return docItems(l).filter(d=>docOk(l,d.k)).map(d=>d.short)};
+docsMissing=function(l){const it=docItems(l);const ms=it.filter(d=>d.s&&!docOk(l,d.k));return (ms.length?ms:it.filter(d=>!docOk(l,d.k))).map(d=>d.short)};
+function docStatus(l){const it=docItems(l);const got=it.filter(d=>docOk(l,d.k));const sMiss=it.filter(d=>d.s&&!docOk(l,d.k));
+  if(got.length===it.length)return {cls:'full',txt:'Pasta completa – pode subir para a análise.',got:got.length,total:it.length};
+  if(!sMiss.length)return {cls:'simpl',txt:'Dá para subir na simplificada. O cliente precisa preencher a ficha de autodeclaração da MRV.',got:got.length,total:it.length};
+  return {cls:'no',txt:'Ainda não dá para subir. Faltam: '+joinPt(sMiss.map(d=>d.short))+'.',got:got.length,total:it.length}}
+function docChecklist(l){
+  const tipo=rendaTipo(l),it=docItems(l),st=docStatus(l),id=esc(l.id);
+  return `<section class="dk-card"><div class="fic-row"><span class="fic-lbl">DOCUMENTAÇÃO CAIXA</span><span class="muted">${st.got} de ${st.total} recebidos</span></div>
+   <div class="dk-tipo" role="group" aria-label="Tipo de renda"><button type="button" data-dk-tipo="formal" data-dk-id="${id}" aria-pressed="${tipo==='formal'}">Renda formal</button><button type="button" data-dk-tipo="informal" data-dk-id="${id}" aria-pressed="${tipo==='informal'}">Renda informal</button></div>
+   <div class="dk-status ${st.cls}">${st.cls==='full'?'✅ ':st.cls==='simpl'?'🟡 ':'⛔ '}${esc(st.txt)}</div>
+   ${st.cls!=='no'?`<div class="fic-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${st.cls==='simpl'?`<button type="button" class="green" data-dk-msg="${id}">Mensagem da autodeclaração</button>`:''}${!l.docsSent?`<button type="button" class="secondary" data-pipe="docs" data-pipe-id="${id}">Marcar "Enviou documentação"</button>`:''}</div>`:''}
+   <div class="ck-list">${it.map(d=>{const ok=docOk(l,d.k);return `<button type="button" class="ck${ok?' on':''}" data-dk="${d.k}" data-dk-id="${id}" aria-pressed="${ok?'true':'false'}"><span class="ck-box">${ok?'✓':''}</span><span class="dk-txt"><span>${esc(d.t)}${d.s?' <span class="dk-s">SIMPLIFICADA</span>':''}</span>${d.h?`<small>${esc(d.h)}</small>`:''}${ok&&typeof l.docs[d.k]==='string'?`<small>Recebido em ${fmtDate(l.docs[d.k])}</small>`:''}</span></button>`}).join('')}</div>
+   <div class="fic-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" data-doc-ask="${id}">Pedir documentação</button>${l.docAskedAt?`<span class="muted" style="font-size:12.5px">Pedido em ${fmtDate(l.docAskedAt)}</span>`:''}</div></section>`}
+function docSimplDialog(l){
+  const ph=digitsPhone(l.phone);
+  const o=crmModal(`<h2>📁 Dá para subir na simplificada</h2><p><b>${esc(l.name)}</b> · ${esc(formatPhone(l.phone))}</p>${TV_BOX}<div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button type="button" class="secondary" data-cancel>Fechar</button>${TV_BTNS(ph)}</div>`);
+  o.querySelector('.crm-lock-box').style.maxWidth='640px';o.querySelector('[data-cancel]').onclick=()=>o.remove();
+  tvMessageBox(o,l,()=>'doc_simplificada',async()=>{l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Mensagem da autodeclaração MRV enviada (subir na simplificada).'});l.autodeclAt=today();try{await persist()}catch(e){alert('Não foi possível salvar: '+e.message)}o.remove();render()})}
+document.addEventListener('click',async e=>{
+  const tp=e.target.closest('[data-dk-tipo]');if(tp){e.stopImmediatePropagation();const l=leads.find(x=>x.id===tp.dataset.dkId);if(!l)return;l.rendaTipo=tp.dataset.dkTipo;try{await persist()}catch(err){alert('Não foi possível salvar: '+err.message)}render();return}
+  const mg=e.target.closest('[data-dk-msg]');if(mg){e.stopImmediatePropagation();const l=leads.find(x=>x.id===mg.dataset.dkMsg);if(l)docSimplDialog(l);return}
+  const b=e.target.closest('[data-dk]');if(!b)return;e.stopImmediatePropagation();
+  const l=leads.find(x=>x.id===b.dataset.dkId);if(!l)return;const k=b.dataset.dk,d=DOCS_BASE.find(x=>x.k===k);const snap=JSON.stringify(l);const before=docStatus(l).cls;
+  l.docs=l.docs||{};
+  if(l.docs[k]){delete l.docs[k]}
+  else{l.docs[k]=today();l.docRecv={date:today(),ack:false,doc:d.t};l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Documento recebido: '+d.t+'.'})}
+  const after=docStatus(l).cls;
+  try{await persist();render();
+    if(typeof pipeToast==='function'){if(after!==before&&after==='full')pipeToast('✅ Pasta completa! Pode subir para a análise.');else if(after!==before&&after==='simpl')pipeToast('🟡 Dá para subir na simplificada! Mande a ficha de autodeclaração.');else if(l.docs[k])pipeToast('📄 '+d.t+' recebido. Responda hoje: "Recebi, estou analisando".')}}
+  catch(err){const o=JSON.parse(snap);Object.keys(l).forEach(x=>delete l[x]);Object.assign(l,o);render();alert('Não foi possível salvar: '+err.message)}
+},true);
+
+/* ===== Documentação dentro do Editar (formulário do cliente) ===== */
+function formDocsLead(){const id=$('leadId')&&$('leadId').value;return id?leads.find(x=>x.id===id):null}
+function renderFormDocs(){const box=$('formDocs');if(!box)return;const l=formDocsLead();
+  if(!l){box.innerHTML='';box.classList.add('hidden');return}box.classList.remove('hidden');
+  const chosen=l.rendaTipo||(l.docs&&Object.keys(l.docs).length?rendaTipo(l):'');const id=esc(l.id);
+  let h=`<div class="fdk-head"><span class="fdk-title">📁 Lista de documentação</span>${chosen?`<span class="muted">${docStatus(l).got} de ${docStatus(l).total} recebidos</span>`:''}</div>
+  <div class="dk-tipo" role="group" aria-label="Tipo de renda"><button type="button" data-fdk-tipo="formal" aria-pressed="${chosen==='formal'}">Renda formal</button><button type="button" data-fdk-tipo="informal" aria-pressed="${chosen==='informal'}">Renda informal</button></div>`;
+  if(!chosen){h+=`<p class="muted fdk-hint">Escolha o tipo de renda para abrir a lista.${l.desenho&&/Autônomo|MEI/i.test(l.desenho.trabalho||'')?' Pelo desenho do cliente, a renda parece ser <b>informal</b>.':''}</p>`;box.innerHTML=h;return}
+  const st=docStatus(l);
+  h+=`<div class="fdk-list">${docItems(l).map(d=>{const ok=docOk(l,d.k);return `<label class="fdk-item${ok?' on':''}"><input type="checkbox" data-fdk="${d.k}"${ok?' checked':''}><span class="dk-txt"><span>${esc(d.t)}${d.s?' <span class="dk-s">SIMPLIFICADA</span>':''}</span>${d.h?`<small>${esc(d.h)}</small>`:''}${ok&&typeof l.docs[d.k]==='string'?`<small>Recebido em ${fmtDate(l.docs[d.k])}</small>`:''}</span></label>`}).join('')}</div>
+  <div class="dk-status ${st.cls}">${st.cls==='full'?'✅ ':st.cls==='simpl'?'🟡 ':'⛔ '}${esc(st.txt)}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${st.cls==='simpl'?`<button type="button" class="green" data-dk-msg="${id}">Mensagem da autodeclaração</button>`:''}${st.cls!=='full'?`<button type="button" class="secondary" data-doc-ask="${id}">Pedir documentação</button>`:''}</div>`;
+  box.innerHTML=h}
+function docPopup(l,kind){
+  const id=esc(l.id);
+  const o=crmModal(kind==='full'
+   ?`<h2>✅ Subir pasta completa</h2><p>Todos os documentos de <b>${esc(l.name)}</b> foram enviados. Pode subir na <b>pasta completa</b>.</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">${!l.docsSent?`<button type="button" class="secondary" data-fdk-sent>Marcar "Enviou documentação"</button>`:''}<button type="button" class="green" data-close>OK</button></div>`
+   :`<h2>📁 Documentos prontos para a pasta simplificada</h2><p>Os documentos que a simplificada pede de <b>${esc(l.name)}</b> já estão todos em ordem. Se quiser, já dá para subir na <b>simplificada</b>. O cliente só precisa preencher a ficha de autodeclaração da MRV.</p><p class="muted">Se preferir a pasta completa, continue marcando o que faltar.</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" data-close>Continuar marcando</button><button type="button" class="green" data-fdk-autodecl>Mandar mensagem da autodeclaração</button></div>`);
+  o.querySelector('.crm-lock-box').style.maxWidth='520px';
+  o.addEventListener('click',e=>{if(e.target.closest('[data-close]'))o.remove();if(e.target.closest('[data-fdk-autodecl]')){o.remove();docSimplDialog(l)}if(e.target.closest('[data-fdk-sent]')){o.remove();const t=document.createElement('button');t.type='button';t.dataset.pipe='docs';t.dataset.pipeId=l.id;t.style.display='none';document.body.append(t);t.click();t.remove();const sync=()=>{const f=formDocsLead();if(f&&f.id===l.id&&$('status')&&$('status').value!==l.status){$('status').value=l.status;try{$('status').dispatchEvent(new Event('change'))}catch{}}};setTimeout(sync,300);setTimeout(sync,1200)}});
+  const key=e=>{if(e.key==='Escape'){o.remove();document.removeEventListener('keydown',key)}};document.addEventListener('keydown',key)}
+document.addEventListener('click',async e=>{const tp=e.target.closest('[data-fdk-tipo]');if(!tp)return;e.preventDefault();e.stopImmediatePropagation();
+  const l=formDocsLead();if(!l)return;l.rendaTipo=tp.dataset.fdkTipo;try{await persist()}catch(err){alert('Não foi possível salvar: '+err.message)}renderFormDocs()},true);
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-fdk]');if(!c)return;
+  const l=formDocsLead();if(!l)return;const k=c.dataset.fdk,d=DOCS_BASE.find(x=>x.k===k);const snap=JSON.stringify(l);const before=docStatus(l).cls;
+  l.docs=l.docs||{};if(!l.rendaTipo)l.rendaTipo=rendaTipo(l);
+  if(!c.checked)delete l.docs[k];else{l.docs[k]=today();l.docRecv={date:today(),ack:false,doc:d.t};l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Documento recebido: '+d.t+'.'})}
+  const after=docStatus(l).cls;
+  try{await persist();renderFormDocs();try{render()}catch{}if(after!==before&&(after==='full'||after==='simpl'))docPopup(l,after)}
+  catch(err){const o=JSON.parse(snap);Object.keys(l).forEach(x=>delete l[x]);Object.assign(l,o);renderFormDocs();alert('Não foi possível salvar: '+err.message)}});
+/* mantém a situação do formulário igual à do cliente depois de "Enviou documentação" */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-pipe]'))return;{const lk=e.target.closest('[data-close]')&&e.target.closest('.crm-lock');if(lk)setTimeout(()=>lk.remove(),0)}setTimeout(()=>{const l=formDocsLead();if(l&&$('status')&&$('status').value!==l.status){$('status').value=l.status;try{$('status').dispatchEvent(new Event('change'))}catch{}}},400)},true);
+{const _ff=fillForm;fillForm=function(l){_ff(l);renderFormDocs()};const _rf=resetForm;resetForm=function(){_rf.apply(this,arguments);renderFormDocs()}}
+setTimeout(renderFormDocs,0);
 </script>
 </body></html>
