@@ -909,6 +909,23 @@ header.brand-header.hx{max-width:100vw!important;box-sizing:border-box}
 .fd-bar{height:7px;border-radius:9px;background:#EEF0F3;overflow:hidden}.fd-bar i{display:block;height:100%;background:#16A34A;border-radius:9px}
 :root[data-theme="dark"] .fd-bar{background:var(--input)}
 #formDocs.fd-flash{box-shadow:0 0 0 3px rgba(213,0,0,.35)!important;transition:box-shadow .3s}
+
+/* titular + cônjuge */
+.fdp-q{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fdp-q>span{font-size:13px;font-weight:700;color:var(--ink);min-width:0}
+.fdp-qs{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px}
+.fdp-note{margin:0;font-size:13px;font-weight:600;color:#991B1B;background:#FDECEC;border:1px solid #F8C9C9;border-radius:10px;padding:8px 12px}
+:root[data-theme="dark"] .fdp-note{background:rgba(213,0,0,.12);color:#FFB3B3;border-color:rgba(213,0,0,.35)}
+.fdp-person{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--input)}
+.fdp-person+.fdp-person{margin-top:4px}
+.fdp-ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.fdp-who{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--v3-red,#D50000)}
+.fdp-nm{font-size:15px}
+.fdp-name{height:34px!important;max-width:280px;font-size:14px!important;font-weight:600}
+.fdp-cnt{margin-left:auto;font-size:12.5px}
+.fdp-person .fdk-item{background:var(--card)}
+
+:root .dk-tipo button[aria-pressed="true"],:root[data-tone] .dk-tipo button[aria-pressed="true"]{background:#D50000!important;color:#fff!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -3114,5 +3131,61 @@ function docFichaCard(l){const id=esc(l.id);const started=!!(l.rendaTipo||(l.doc
 {const _fc=fichaChecklists;fichaChecklists=function(l){return docFichaCard(l)+_fc(l)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fdk-open]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const l=leads.find(x=>x.id===b.dataset.fdkOpen);if(!l)return;
   try{closeFicha()}catch{}fillForm(l);setTimeout(()=>{const d=document.getElementById('formDocs');if(d){d.scrollIntoView({behavior:'smooth',block:'start'});d.classList.add('fd-flash');setTimeout(()=>d.classList.remove('fd-flash'),1600)}},250)},true);
+
+/* ===== Documentação: titular + cônjuge (casados) e imposto de renda opcional ===== */
+function docCasado(l){return l.estadoCivil==='casado'}
+function docCivilSugestao(l){return l.desenho&&/cônjuge/i.test(l.desenho.compra||'')?'casado':''}
+function docPessoas(l){const P=[{p:'t',label:'Titular',name:l.name,docs:l.docs||{},tipo:l.rendaTipo||((l.docs&&Object.keys(l.docs).length)?rendaTipo(l):''),ir:l.irDeclara||''}];
+  if(docCasado(l))P.push({p:'c',label:'Cônjuge',name:l.conjNome||(l.desenho&&l.desenho.coNome)||'',docs:l.docsConj||{},tipo:l.rendaTipoConj||'',ir:l.irDeclaraConj||''});return P}
+function docItemsP(P){const inf=P.tipo==='informal';return DOCS_BASE.filter(d=>(inf?!d.formal:!d.informal)&&(d.k!=='ir'||P.ir==='sim')&&!(P.p==='c'&&(d.k==='civil'||d.k==='dep')))}
+docItems=function(l){return docItemsP(docPessoas(l)[0])};
+function docAll(l){const out=[];docPessoas(l).forEach(P=>{if(!P.tipo)return;docItemsP(P).forEach(d=>out.push({P,d,ok:!!P.docs[d.k]}))});return out}
+function docShort(x,l){return docCasado(l)&&x.P.p==='c'?x.d.short+' (cônjuge)':x.d.short}
+docsGot=function(l){return docAll(l).filter(x=>x.ok).map(x=>docShort(x,l))};
+docsMissing=function(l){const a=docAll(l);const ms=a.filter(x=>x.d.s&&!x.ok);return (ms.length?ms:a.filter(x=>!x.ok)).map(x=>docShort(x,l))};
+docStatus=function(l){const P=docPessoas(l);const a=docAll(l);const got=a.filter(x=>x.ok).length,total=a.length;const pend=[];
+  P.forEach(p=>{const who=docCasado(l)?(p.p==='c'?' do cônjuge':' do titular'):'';if(!p.tipo)pend.push('escolher a renda'+who);if(p.tipo&&!p.ir)pend.push('informar se declara IR'+(who||''))});
+  const sMiss=a.filter(x=>x.d.s&&!x.ok).map(x=>docShort(x,l));
+  if(docCasado(l)&&!P[1].name)pend.push('nome do cônjuge');
+  if(!pend.length&&total&&got===total)return {cls:'full',txt:'Pasta completa – pode subir para a análise.',got,total};
+  if(!pend.length&&total&&!sMiss.length)return {cls:'simpl',txt:'Dá para subir na simplificada. '+(docCasado(l)?'Titular e cônjuge precisam':'O cliente precisa')+' preencher a ficha de autodeclaração da MRV.',got,total};
+  const faltam=pend.concat(sMiss);return {cls:'no',txt:'Ainda não dá para subir. Faltam: '+joinPt(faltam)+'.',got,total}};
+function docPersonHtml(l,P){const pk=P.p;const casado=docCasado(l);
+  let h=`<div class="fdp-person"><div class="fdp-ph"><span class="fdp-who">${pk==='c'?'💍':'👤'} ${P.label}</span>`;
+  h+=pk==='c'?`<input class="fdp-name" data-fdp-conjname placeholder="Nome do cônjuge" value="${esc(P.name)}" aria-label="Nome do cônjuge">`:`<b class="fdp-nm">${esc(P.name)}</b>`;
+  if(P.tipo){const pi=docItemsP(P);const g=pi.filter(d=>P.docs[d.k]).length;h+=`<span class="muted fdp-cnt">${g} de ${pi.length}</span>`}h+='</div>';
+  h+=`<div class="fdp-qs"><div class="fdp-q"><span>Renda</span><div class="dk-tipo" role="group" aria-label="Renda ${P.label}"><button type="button" data-fdp-tipo="formal" data-fdp-p="${pk}" aria-pressed="${P.tipo==='formal'}">Formal</button><button type="button" data-fdp-tipo="informal" data-fdp-p="${pk}" aria-pressed="${P.tipo==='informal'}">Informal</button></div></div>
+   <div class="fdp-q"><span>Declara imposto de renda?</span><div class="dk-tipo" role="group" aria-label="Declara IR ${P.label}"><button type="button" data-fdp-ir="sim" data-fdp-p="${pk}" aria-pressed="${P.ir==='sim'}">Sim</button><button type="button" data-fdp-ir="nao" data-fdp-p="${pk}" aria-pressed="${P.ir==='nao'}">Não declara</button></div></div></div>`;
+  if(!P.tipo){h+=`<p class="muted fdk-hint">Escolha a renda ${pk==='c'?'do cônjuge':(casado?'do titular':'do cliente')} para abrir a lista.${pk==='t'&&l.desenho&&/Autônomo|MEI/i.test(l.desenho.trabalho||'')?' Pelo desenho do cliente, a renda parece ser <b>informal</b>.':''}</p></div>`;return h}
+  h+=`<div class="fdk-list">${docItemsP(P).map(d=>{const v=P.docs[d.k];return `<label class="fdk-item${v?' on':''}"><input type="checkbox" data-fdp-doc="${d.k}" data-fdp-p="${pk}"${v?' checked':''}><span class="dk-txt"><span>${esc(d.t)}${d.s?' <span class="dk-s">SIMPLIFICADA</span>':''}</span>${d.h?`<small>${esc(d.h)}</small>`:''}${v&&typeof v==='string'?`<small>Recebido em ${fmtDate(v)}</small>`:''}</span></label>`}).join('')}</div>`;
+  if(P.ir==='nao')h+='<p class="muted fdk-hint" style="margin-top:6px">Não declara imposto de renda: o IR não é pedido.</p>';else if(!P.ir)h+='<p class="muted fdk-hint" style="margin-top:6px">Responda se declara imposto de renda para saber se o IR entra na lista.</p>';
+  return h+'</div>'}
+renderFormDocs=function(){const box=$('formDocs');if(!box)return;const l=formDocsLead();
+  if(!l){box.innerHTML='';box.classList.add('hidden');return}box.classList.remove('hidden');const id=esc(l.id);
+  const civ=l.estadoCivil||'',sug=docCivilSugestao(l);const st=docStatus(l);const P=docPessoas(l);const started=P.some(p=>p.tipo);
+  let h=`<div class="fdk-head"><span class="fdk-title">📁 Lista de documentação</span>${started?`<span class="muted">${st.got} de ${st.total} recebidos</span>`:''}</div>
+   <div class="fdp-q"><span>Estado civil</span><div class="dk-tipo" role="group" aria-label="Estado civil"><button type="button" data-fdp-civil="solteiro" aria-pressed="${civ==='solteiro'}">Solteiro(a), divorciado(a) ou viúvo(a)</button><button type="button" data-fdp-civil="casado" aria-pressed="${civ==='casado'}">Casado(a) ou união estável</button></div></div>`;
+  if(!civ&&sug==='casado')h+='<p class="muted fdk-hint">Pelo desenho do cliente, ele compra com cônjuge. Se for casado(a), marque acima: a lista abre para o titular e para o cônjuge.</p>';
+  if(civ==='casado')h+='<p class="fdp-note">Casado(a): titular e cônjuge entram obrigatoriamente. Os dois precisam mandar os documentos.</p>';
+  h+=P.map(p=>docPersonHtml(l,p)).join('');
+  if(started||civ){h+=`<div class="dk-status ${st.cls}">${st.cls==='full'?'✅ ':st.cls==='simpl'?'🟡 ':'⛔ '}${esc(st.txt)}</div>
+   <div class="row" style="gap:8px;flex-wrap:wrap">${st.cls==='simpl'?`<button type="button" class="green" data-dk-msg="${id}">Mensagem da autodeclaração</button>`:''}${st.cls!=='full'?`<button type="button" class="secondary" data-doc-ask="${id}">Pedir documentação</button>`:''}</div>`}
+  box.innerHTML=h};
+async function fdpSave(l,mut){const snap=JSON.stringify(l);const before=docStatus(l).cls;mut();const after=docStatus(l).cls;
+  try{await persist();renderFormDocs();try{render()}catch{}if(after!==before&&(after==='full'||after==='simpl'))docPopup(l,after)}
+  catch(err){const o=JSON.parse(snap);Object.keys(l).forEach(x=>delete l[x]);Object.assign(l,o);renderFormDocs();alert('Não foi possível salvar: '+err.message)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fdp-civil],[data-fdp-tipo],[data-fdp-ir]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const l=formDocsLead();if(!l)return;const c=b.dataset.fdpP==='c';
+  fdpSave(l,()=>{if(b.dataset.fdpCivil){l.estadoCivil=b.dataset.fdpCivil;if(l.estadoCivil==='casado'&&!l.conjNome&&l.desenho&&l.desenho.coNome)l.conjNome=l.desenho.coNome}
+   else if(b.dataset.fdpTipo){if(c)l.rendaTipoConj=b.dataset.fdpTipo;else l.rendaTipo=b.dataset.fdpTipo}
+   else if(b.dataset.fdpIr){if(c)l.irDeclaraConj=b.dataset.fdpIr;else l.irDeclara=b.dataset.fdpIr}})},true);
+document.addEventListener('change',e=>{const c=e.target.closest('[data-fdp-doc]');if(c){const l=formDocsLead();if(!l)return;const k=c.dataset.fdpDoc,cj=c.dataset.fdpP==='c',d=DOCS_BASE.find(x=>x.k===k);
+   fdpSave(l,()=>{const key=cj?'docsConj':'docs';l[key]=l[key]||{};if(!cj&&!l.rendaTipo)l.rendaTipo=rendaTipo(l);
+    if(!c.checked)delete l[key][k];else{l[key][k]=today();const nm=d.t+(cj?' (cônjuge)':'');l.docRecv={date:today(),ack:false,doc:nm};l.noteLog=l.noteLog||[];l.noteLog.push({at:new Date().toISOString(),text:'Documento recebido: '+nm+'.'})}});return}
+  const n=e.target.closest('[data-fdp-conjname]');if(n){const l=formDocsLead();if(!l)return;const v=n.value.trim();fdpSave(l,()=>{l.conjNome=v})}});
+docFichaCard=function(l){const id=esc(l.id);const P=docPessoas(l);const started=P.some(p=>p.tipo)||!!l.estadoCivil;
+  let body;if(!started)body='<p class="muted" style="margin:0">Ainda não começou. Abra a lista, marque o estado civil e a renda, e vá marcando o que o cliente mandar.</p>';
+  else{const st=docStatus(l);const lbl=docCasado(l)?'Titular e cônjuge':(P[0].tipo==='informal'?'Renda informal':P[0].tipo==='formal'?'Renda formal':'Renda a definir');
+   body=`<div class="fd-meta"><span class="v3-org">${lbl}</span><span class="muted">${st.got} de ${st.total} recebidos</span></div><div class="fd-bar"><i style="width:${st.total?Math.round(st.got/st.total*100):0}%"></i></div><div class="dk-status ${st.cls}">${st.cls==='full'?'✅ ':st.cls==='simpl'?'🟡 ':'⛔ '}${esc(st.txt)}</div>`}
+  return `<section class="ds-card fd-card"><div class="fic-row"><span class="fic-lbl">📁 DOCUMENTAÇÃO CAIXA</span></div>${body}<div class="fic-row" style="justify-content:flex-start"><button type="button" class="green" data-fdk-open="${id}">${started?'Abrir lista de documentos':'Começar lista de documentos'}</button></div></section>`};
 </script>
 </body></html>
