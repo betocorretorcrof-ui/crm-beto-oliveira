@@ -3187,5 +3187,55 @@ docFichaCard=function(l){const id=esc(l.id);const P=docPessoas(l);const started=
   else{const st=docStatus(l);const lbl=docCasado(l)?'Titular e cônjuge':(P[0].tipo==='informal'?'Renda informal':P[0].tipo==='formal'?'Renda formal':'Renda a definir');
    body=`<div class="fd-meta"><span class="v3-org">${lbl}</span><span class="muted">${st.got} de ${st.total} recebidos</span></div><div class="fd-bar"><i style="width:${st.total?Math.round(st.got/st.total*100):0}%"></i></div><div class="dk-status ${st.cls}">${st.cls==='full'?'✅ ':st.cls==='simpl'?'🟡 ':'⛔ '}${esc(st.txt)}</div>`}
   return `<section class="ds-card fd-card"><div class="fic-row"><span class="fic-lbl">📁 DOCUMENTAÇÃO CAIXA</span></div>${body}<div class="fic-row" style="justify-content:flex-start"><button type="button" class="green" data-fdk-open="${id}">${started?'Abrir lista de documentos':'Começar lista de documentos'}</button></div></section>`};
+
+/* ===== Documentação v2: sem renda, regras do casal e outra pessoa na compra ===== */
+function docTwo(l){return l.estadoCivil==='casado'||l.estadoCivil==='outro'}
+docCasado=function(l){return docTwo(l)};
+docCivilSugestao=function(l){const c=(l.desenho&&l.desenho.compra)||'';return /cônjuge/i.test(c)?'casado':/familiar|outra pessoa/i.test(c)?'outro':''};
+docPessoas=function(l){const P=[{p:'t',label:'Titular',name:l.name,docs:l.docs||{},tipo:l.rendaTipo||((l.docs&&Object.keys(l.docs).length)?rendaTipo(l):''),ir:l.irDeclara||''}];
+  if(docTwo(l))P.push({p:l.estadoCivil==='casado'?'c':'o',label:l.estadoCivil==='casado'?'Cônjuge':'Outra pessoa',name:l.conjNome||(l.desenho&&l.desenho.coNome)||'',docs:l.docsConj||{},tipo:l.rendaTipoConj||'',ir:l.irDeclaraConj||''});return P};
+docItemsP=function(P){const t=P.tipo;return DOCS_BASE.filter(d=>{
+   if(t==='formal'&&d.informal)return false;if(t==='informal'&&d.formal)return false;
+   if(t==='semrenda'&&(d.formal||d.informal))return false;
+   if(d.k==='ir'&&(t==='semrenda'||P.ir!=='sim'))return false;
+   if(P.p==='c'&&['civil','dep','resid','mo'].includes(d.k))return false;   /* casal: certidão, filhos, comprovante e M.O são um só (ficam no titular) */
+   if(P.p==='o'&&d.k==='dep')return false;
+   return true})};
+docShort=function(x,l){return x.P.p==='c'?x.d.short+' (cônjuge)':x.P.p==='o'?x.d.short+' ('+(x.P.name?firstName(x.P.name):'outra pessoa')+')':x.d.short};
+docStatus=function(l){const P=docPessoas(l);const a=docAll(l);const got=a.filter(x=>x.ok).length,total=a.length;const pend=[];const two=docTwo(l);
+  P.forEach(p=>{const who=two?(p.p==='t'?' do titular':p.p==='c'?' do cônjuge':' da outra pessoa'):'';if(!p.tipo)pend.push('escolher a renda'+who);else if(p.tipo!=='semrenda'&&!p.ir)pend.push('informar se declara IR'+who)});
+  if(two&&!P[1].name)pend.push(P[1].p==='c'?'nome do cônjuge':'nome da outra pessoa');
+  const sMiss=a.filter(x=>x.d.s&&!x.ok).map(x=>docShort(x,l));
+  if(!pend.length&&total&&got===total)return {cls:'full',txt:'Pasta completa – pode subir para a análise.',got,total};
+  if(!pend.length&&total&&!sMiss.length)return {cls:'simpl',txt:'Dá para subir na simplificada. '+(two?'Os dois precisam':'O cliente precisa')+' preencher a ficha de autodeclaração da MRV.',got,total};
+  return {cls:'no',txt:'Ainda não dá para subir. Faltam: '+joinPt(pend.concat(sMiss))+'.',got,total}};
+docPersonHtml=function(l,P){const pk=P.p;const two=docTwo(l);const ic=pk==='c'?'💍':pk==='o'?'👥':'👤';
+  let h=`<div class="fdp-person"><div class="fdp-ph"><span class="fdp-who">${ic} ${P.label}</span>`;
+  h+=pk!=='t'?`<input class="fdp-name" data-fdp-conjname placeholder="${pk==='c'?'Nome do cônjuge':'Nome (mãe, filho, irmão…)'}" value="${esc(P.name)}" aria-label="Nome">`:`<b class="fdp-nm">${esc(P.name)}</b>`;
+  if(P.tipo){const pi=docItemsP(P);const g=pi.filter(d=>P.docs[d.k]).length;h+=`<span class="muted fdp-cnt">${g} de ${pi.length}</span>`}h+='</div>';
+  const pp=`data-fdp-p="${pk==='t'?'t':'c'}"`;
+  h+=`<div class="fdp-qs"><div class="fdp-q"><span>Renda</span><div class="dk-tipo" role="group" aria-label="Renda ${P.label}"><button type="button" data-fdp-tipo="formal" ${pp} aria-pressed="${P.tipo==='formal'}">Formal</button><button type="button" data-fdp-tipo="informal" ${pp} aria-pressed="${P.tipo==='informal'}">Informal</button><button type="button" data-fdp-tipo="semrenda" ${pp} aria-pressed="${P.tipo==='semrenda'}">Sem renda (desempregado ou dependente)</button></div></div>`;
+  if(P.tipo&&P.tipo!=='semrenda')h+=`<div class="fdp-q"><span>Declara imposto de renda?</span><div class="dk-tipo" role="group" aria-label="Declara IR ${P.label}"><button type="button" data-fdp-ir="sim" ${pp} aria-pressed="${P.ir==='sim'}">Sim</button><button type="button" data-fdp-ir="nao" ${pp} aria-pressed="${P.ir==='nao'}">Não declara</button></div></div>`;
+  h+='</div>';
+  if(!P.tipo){h+=`<p class="muted fdk-hint">Escolha a renda ${pk==='t'?(two?'do titular':'do cliente'):pk==='c'?'do cônjuge':'da outra pessoa'} para abrir a lista.${pk==='t'&&l.desenho&&/Autônomo|MEI/i.test(l.desenho.trabalho||'')?' Pelo desenho do cliente, a renda parece ser <b>informal</b>.':''}</p></div>`;return h}
+  h+=`<div class="fdk-list">${docItemsP(P).map(d=>{const v=P.docs[d.k];return `<label class="fdk-item${v?' on':''}"><input type="checkbox" data-fdp-doc="${d.k}" ${pp}${v?' checked':''}><span class="dk-txt"><span>${esc(d.t)}${d.s?' <span class="dk-s">SIMPLIFICADA</span>':''}</span>${d.h?`<small>${esc(d.h)}</small>`:''}${v&&typeof v==='string'?`<small>Recebido em ${fmtDate(v)}</small>`:''}</span></label>`}).join('')}</div>`;
+  const notes=[];if(P.tipo==='semrenda')notes.push('Sem renda: não pede holerite, extrato nem IR. Os outros documentos continuam obrigatórios.');
+  else if(P.ir==='nao')notes.push('Não declara imposto de renda: o IR não é pedido.');else if(!P.ir)notes.push('Responda se declara imposto de renda para saber se o IR entra na lista.');
+  if(pk==='c')notes.push('Comprovante de residência, M.O, certidão de casamento e certidão dos filhos são um só para o casal: ficam na lista do titular.');
+  if(pk==='o')notes.push('Outra pessoa (não cônjuge): manda o próprio comprovante de residência e a própria M.O.');
+  return h+notes.map(n=>`<p class="muted fdk-hint" style="margin-top:6px">${n}</p>`).join('')+'</div>'};
+renderFormDocs=function(){const box=$('formDocs');if(!box)return;const l=formDocsLead();
+  if(!l){box.innerHTML='';box.classList.add('hidden');return}box.classList.remove('hidden');const id=esc(l.id);
+  const civ=l.estadoCivil||'',sug=docCivilSugestao(l);const st=docStatus(l);const P=docPessoas(l);const started=P.some(p=>p.tipo);
+  let h=`<div class="fdk-head"><span class="fdk-title">📁 Lista de documentação</span>${started?`<span class="muted">${st.got} de ${st.total} recebidos</span>`:''}</div>
+   <div class="fdp-q"><span>Quem compra</span><div class="dk-tipo" role="group" aria-label="Quem compra"><button type="button" data-fdp-civil="solteiro" aria-pressed="${civ==='solteiro'}">Só o cliente</button><button type="button" data-fdp-civil="casado" aria-pressed="${civ==='casado'}">Com cônjuge (casado ou união estável)</button><button type="button" data-fdp-civil="outro" aria-pressed="${civ==='outro'}">Com outra pessoa (mãe, filho, irmão…)</button></div></div>`;
+  if(!civ&&sug)h+=`<p class="muted fdk-hint">Pelo desenho do cliente, ele compra ${sug==='casado'?'com o cônjuge':'com outra pessoa'}. Marque acima para abrir a lista dos dois.</p>`;
+  if(civ==='casado')h+='<p class="fdp-note">Casado(a): titular e cônjuge entram obrigatoriamente. Comprovante de residência e M.O valem para os dois. E-mail e telefone: cada um manda o seu.</p>';
+  if(civ==='outro')h+='<p class="fdp-note">Compra com outra pessoa: cada um manda os seus documentos, inclusive comprovante de residência, M.O, e-mail e telefone.</p>';
+  h+=P.map(p=>docPersonHtml(l,p)).join('');
+  if(started||civ){h+=`<div class="dk-status ${st.cls}">${st.cls==='full'?'✅ ':st.cls==='simpl'?'🟡 ':'⛔ '}${esc(st.txt)}</div>
+   <div class="row" style="gap:8px;flex-wrap:wrap">${st.cls==='simpl'?`<button type="button" class="green" data-dk-msg="${id}">Mensagem da autodeclaração</button>`:''}${st.cls!=='full'?`<button type="button" class="secondary" data-doc-ask="${id}">Pedir documentação</button>`:''}</div>`}
+  box.innerHTML=h};
+{const _fc=docFichaCard;docFichaCard=function(l){let h=_fc(l);if(l.estadoCivil==='outro')h=h.replace('Titular e cônjuge','Titular e outra pessoa');return h}}
 </script>
 </body></html>
